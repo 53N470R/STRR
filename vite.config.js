@@ -1,0 +1,20 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
+
+const root = import.meta.dirname
+
+export default defineConfig({
+  // Relative asset paths so the build works on any static host, in any folder.
+  base: './',
+  plugins: [react()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(root, 'index.html'),
+        privacy: resolve(root, 'privacy.html'),
+        terms: resolve(root, 'terms.html'),
+      },
+    },
+  },
+})

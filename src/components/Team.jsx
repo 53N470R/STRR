@@ -1,0 +1,93 @@
+import { useRef } from 'react'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
+import { team } from '../data.js'
+import { EASE, reveal3d } from './motionPresets.js'
+
+// Each member is a card that tilts in 3D toward the pointer; the initial
+// sits on a raised layer so it floats above the card as it tilts.
+function Member({ m, i }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-10, 10]), { stiffness: 160, damping: 20 })
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [8, -8]), { stiffness: 160, damping: 20 })
+  const glowX = useTransform(px, (v) => `${(v + 0.5) * 100}%`)
+  const glowY = useTransform(py, (v) => `${(v + 0.5) * 100}%`)
+  // The photo drifts against the tilt, so it reads as a layer behind the card face.
+  const photoX = useSpring(useTransform(px, [-0.5, 0.5], [14, -14]), { stiffness: 160, damping: 20 })
+  const photoY = useSpring(useTransform(py, [-0.5, 0.5], [10, -10]), { stiffness: 160, damping: 20 })
+
+  function onMove(e) {
+    if (reduce || e.pointerType === 'touch') return
+    const r = ref.current.getBoundingClientRect()
+    px.set((e.clientX - r.left) / r.width - 0.5)
+    py.set((e.clientY - r.top) / r.height - 0.5)
+  }
+  function reset() { px.set(0); py.set(0) }
+
+  const links = [
+    m.github && { href: m.github, label: `${m.name} on GitHub`, Icon: GithubLogo, text: 'GitHub' },
+    m.linkedin && { href: m.linkedin, label: `${m.name} on LinkedIn`, Icon: LinkedinLogo, text: 'LinkedIn' },
+  ].filter(Boolean)
+
+  return (
+    <motion.li
+      className="member-slot"
+      initial={{ opacity: 0, y: 60, rotateX: 20, transformPerspective: 900 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, transformPerspective: 900 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 1, ease: EASE, delay: i * 0.1 }}
+    >
+    <motion.div
+      ref={ref}
+      className={`member${m.photo ? ' has-photo' : ''}`}
+      style={{ rotateX, rotateY, transformPerspective: 900, '--gx': glowX, '--gy': glowY }}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+    >
+      {m.photo ? (
+        <>
+          <motion.img className="member-photo" src={m.photo} alt={`Portrait of ${m.name}`} width="1080" height="1080" loading="lazy" style={{ x: photoX, y: photoY, objectPosition: m.photoPos }} />
+          <span className="member-shade" aria-hidden="true" />
+        </>
+      ) : (
+        <span className="member-initial" aria-hidden="true">{m.name[0]}</span>
+      )}
+      <div className="member-body">
+        <div className="member-id">
+          <h3 className="member-name" translate="no">{m.name}</h3>
+          {m.role && <p className="member-role">{m.role}</p>}
+        </div>
+        {links.length === 0 && <p className="member-soon">Links coming soon</p>}
+        {links.length > 0 && (
+          <div className="member-links">
+            {links.map(({ href, label, Icon, text }) => (
+              <a key={text} className="member-link" href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                <Icon size={18} weight="regular" aria-hidden="true" /> {text}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+    </motion.li>
+  )
+}
+
+export default function Team() {
+  return (
+    <section id="team" className="section band-card" aria-labelledby="team-title">
+      <div className="wrap">
+        <motion.div className="section-head" {...reveal3d}>
+          <h2 id="team-title" className="display-lg">The team</h2>
+          <p className="lede">Three people build and ship everything on strr.tech.</p>
+        </motion.div>
+        <ul className="members">
+          {team.map((m, i) => <Member key={m.name} m={m} i={i} />)}
+        </ul>
+      </div>
+    </section>
+  )
+}

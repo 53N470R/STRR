@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy | STRR</title>
+    <meta name="description" content="What strr.tech collects about you: almost nothing." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var t = null
+        try { t = localStorage.getItem('strr-theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
+    <link rel="stylesheet" href="/src/legal.css" />
+  </head>
+  <body>
+    <main class="wrap legal">
+      <a class="back" href="./">← strr.tech</a>
+      <h1>Privacy</h1>
+      <p class="meta">Last updated 25 September 2026</p>
+
+      <p>This page covers the main site at strr.tech. Each project on a subdomain (for example letitsync.strr.tech) handles its own data and explains it inside that project.</p>
+
+      <h2>What this site collects</h2>
+      <p>Nothing on purpose. There are no accounts, forms, analytics, ads or tracking cookies, and all fonts and scripts are served from strr.tech itself.</p><p>The page shows a screenshot of LetItSync; opening a project link takes you to that project, which has its own rules.</p>
+
+      <h2>What your browser stores</h2>
+      <p>If you switch between the light and dark theme, your choice is saved in your browser's local storage under the key <code>strr-theme</code>. It never leaves your device. Clearing your site data removes it.</p>
+
+      <h2>Server logs</h2>
+      <p>Like any website, the company hosting strr.tech may keep standard request logs (IP address, time, page requested, browser type) to run and protect the service. We do not use these logs to identify or profile visitors.</p>
+
+      <h2>Changes</h2>
+      <p>If this changes, for example if we add a contact form, we will update this page and the date at the top.</p>
+    </main>
+  </body>
+</html>

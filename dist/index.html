@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>STRR: small software on its own subdomain</title>
+    <meta name="description" content="STRR is a small team that builds apps and prototypes. Each project goes live at its own address on strr.tech." />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="STRR" />
+    <meta property="og:description" content="Small software, each project on its own subdomain of strr.tech." />
+    <meta property="og:url" content="https://strr.tech" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Pick the theme before first paint so there is no flash.
+      (function () {
+        var t = null
+        try { t = localStorage.getItem('strr-theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/main-BGj3Ijj1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-BX9eNFCQ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding:24px;font-family:system-ui">
+        STRR builds small apps and prototypes. Our live project:
+        <a href="https://letitsync.strr.tech">LetItSync</a>, music in sync across every device in the room.
+      </p>
+    </noscript>
+  </body>
+</html>

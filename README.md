@@ -1,39 +1,48 @@
-# strr.tech (v4)
+# strr.tech
 
-v4 replaces the ridge hero with a scroll story built from software parts: real LetItSync code panels and loose modules, built into a three-layer app (player, sync engine, server), shipped to letitsync.strr.tech, then synced across four phones. Scene: `src/components/buildScene.js`; story steps and captions: `src/components/Hero.jsx`.
+The home page for STRR: a small team building apps and prototypes, each on its own subdomain of strr.tech.
 
-The home page for STRR. Projects live on subdomains (for example `letitsync.strr.tech`); this site lists them.
+## Deploy on Cloudflare Pages
+
+Connect this GitHub repo in Cloudflare (Workers & Pages → Create → Pages → Connect to Git), then use:
+
+| Setting | Value |
+|---|---|
+| Framework preset | None (or Vite) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node version | picked up from `.node-version` (22) |
+
+Then add `strr.tech` under the project's **Custom domains** tab. Every push to the main branch redeploys the site.
+
+`public/_headers` sets long caching for the built files and a few security headers. `robots.txt`, `sitemap.xml` and `og-image.png` (the preview shown when a strr.tech link is shared) are in `public/`.
 
 ## Edit
 
 Almost everything you'll want to change is in `src/data.js`:
 
-- `projects`: add a row per project (name, host, url, blurb, status `live` or `building`, optional logo in `public/projects/`).
-- `CONTACT_EMAIL`: set it to show a Contact section and nav link.
-- `LAST_UPDATED`: shown in the footer.
+- `team`: names, titles, GitHub/LinkedIn links and photos (in `public/team/`, WebP works best).
+- `letitsync`: the project card text and screenshots (in `public/projects/`).
+- `CONTACT_EMAIL`: set it to show an email link in the footer.
 
 Privacy and terms are plain HTML in `privacy.html` and `terms.html`.
 
-## Run and build
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-```bash
-npm run build
-```
-
-`npm run build` writes a fully static site to `dist/`. Upload the **contents** of `dist/` (not the folder itself) to the web root of your host (`public_html`, `htdocs` or similar). Asset paths are relative, so it also works from a subfolder.
-
 ## How it's built
 
-- Design tokens follow `DESIGN.md` (in the LetItSync folder): cream canvas, Newsreader serif headlines, Inter body, coral accent, dark product cards, 8/12/16 px radii. Button fills use the darker coral so white labels pass WCAG AA.
-- React + Vite, Motion (`motion/react`) for all UI motion, Lenis for smooth scrolling, Phosphor icons.
-- Hero card: a three.js scene (`src/components/ridges.js`) of ridgelines that react to the pointer. Loaded in its own chunk, paused off screen, still frame under reduced motion.
-- About: the paragraph brightens word by word as you scroll (`Manifesto.jsx`).
-- Projects: LetItSync card with real screenshots (`public/projects/`, light and dark), a phone that tilts toward the pointer, and a live sync demo.
-- How we work: a sticky panel that changes with the step in the middle of the screen (`Process.jsx`). Edit steps in `src/data.js`.
-- Everything collapses to static under `prefers-reduced-motion`. Fonts are bundled, so the site makes no third-party requests.
-- Previous version: git tag `v1-hover-logo`.
+- React + Vite, Motion (`motion/react`) for UI motion, Lenis for smooth scrolling, Phosphor icons. Fonts are bundled, so the site makes no third-party requests.
+- **Logo** (`src/components/logoStack.js`): three layers of cubes with a ripple rolling up through them. The same code draws the nav logo, the favicon and the files in `brand/`.
+- **Hero** (`buildScene.js`, `Hero.jsx`): a three.js scroll story: real code and loose blocks, built into a three-layer app, shipped to a subdomain, then phones receiving it.
+- **Projects**: the LetItSync card with a 3D icon (`LogoTile3D.jsx`) whose wave travels between the cans, real screenshots in a tilting phone, and the drift/sync demo.
+- **Team** (`Team.jsx`, `teamScene.js`): photo cards in a see-through panel, with a live network of nodes and sparks around it that reacts to the pointer.
+- 3D code loads in its own chunks and pauses when off screen. Everything settles to a still version for visitors who prefer reduced motion.
+
+## Brand files
+
+`brand/` holds the logo as a GIF, MP4 and PNG (dark and light) for profile pictures and social posts. It is not part of the website build.

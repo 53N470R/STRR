@@ -9,6 +9,8 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: {
+    // three.js (~550 kB) is its own lazily loaded chunk, so a higher limit is fine.
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),

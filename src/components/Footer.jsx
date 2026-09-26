@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import Brand from './Brand.jsx'
-import { CONTACT_EMAIL, LAST_UPDATED, LETITSYNC_URL } from '../data.js'
+import { CONTACT_EMAIL, LETITSYNC_URL } from '../data.js'
 
 const WORD = 'strr.tech'
 
@@ -30,9 +30,6 @@ function Wordmark() {
 }
 
 export default function Footer() {
-  const updated = new Date(LAST_UPDATED + 'T00:00:00').toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
-  })
   return (
     <footer className="footer">
       <div className="wrap">
@@ -66,7 +63,14 @@ export default function Footer() {
         </div>
         <div className="footer-base">
           <span>© {new Date().getFullYear()} STRR</span>
-          <span>Last updated {updated}</span>
+          <span className="love">
+            Presented with love
+            {/* Heart in the site's orange, with a cream dot under it */}
+            <svg className="love-mark" viewBox="0 0 24 32" aria-hidden="true">
+              <path d="M12 21.5 C11.4 21 4 15.6 2.6 11.6 C1.4 8.2 3.3 4.6 6.7 4.2 C9 3.9 10.8 5.1 12 7 C13.2 5.1 15 3.9 17.3 4.2 C20.7 4.6 22.6 8.2 21.4 11.6 C20 15.6 12.6 21 12 21.5 Z" fill="var(--primary)" />
+              <circle cx="12" cy="28" r="2.8" fill="#faf9f5" />
+            </svg>
+          </span>
         </div>
       </div>
       <Wordmark />

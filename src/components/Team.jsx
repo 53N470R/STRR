@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
 import { team } from '../data.js'
@@ -76,17 +76,68 @@ function Member({ m, i }) {
   )
 }
 
+function readInk() {
+  return { ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() }
+}
+
+// The live network behind the panel: loaded only when the section is near.
+function useTeamScene(sectionRef, canvasRef) {
+  const reduce = useReducedMotion()
+  const apiRef = useRef(null)
+  useEffect(() => {
+    let disposed = false
+    let observer
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      import('./teamScene.js').then(({ createTeamScene }) => {
+        if (disposed || !canvasRef.current) return
+        try {
+          apiRef.current = createTeamScene(canvasRef.current, { reducedMotion: !!reduce })
+        } catch {
+          return
+        }
+        apiRef.current.setColors(readInk())
+        observer = new MutationObserver(() => apiRef.current?.setColors(readInk()))
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+      })
+    }, { rootMargin: '400px' })
+    io.observe(sectionRef.current)
+    return () => {
+      disposed = true
+      io.disconnect()
+      observer?.disconnect()
+      apiRef.current?.dispose()
+      apiRef.current = null
+    }
+  }, [reduce]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function onPointerMove(e) {
+    if (e.pointerType === 'touch' || !canvasRef.current) return
+    const r = canvasRef.current.getBoundingClientRect()
+    apiRef.current?.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
+  }
+  return { onPointerMove, onPointerLeave: () => apiRef.current?.setPointer(null) }
+}
+
 export default function Team() {
+  const sectionRef = useRef(null)
+  const canvasRef = useRef(null)
+  const pointer = useTeamScene(sectionRef, canvasRef)
   return (
-    <section id="team" className="section band-card" aria-labelledby="team-title">
+    <section id="team" ref={sectionRef} className="section team-section" aria-labelledby="team-title" {...pointer}>
+      <canvas ref={canvasRef} className="team-canvas" aria-hidden="true" />
       <div className="wrap">
-        <motion.div className="section-head" {...reveal3d}>
-          <h2 id="team-title" className="display-lg">The team</h2>
-          <p className="lede">Three people build and ship everything on strr.tech.</p>
-        </motion.div>
-        <ul className="members">
-          {team.map((m, i) => <Member key={m.name} m={m} i={i} />)}
-        </ul>
+        {/* A still, bordered panel; the network moves only outside it. */}
+        <div className="team-panel">
+          <motion.div className="section-head" {...reveal3d}>
+            <h2 id="team-title" className="display-lg">The team</h2>
+            <p className="lede">Three people build and ship everything on strr.tech.</p>
+          </motion.div>
+          <ul className="members">
+            {team.map((m, i) => <Member key={m.name} m={m} i={i} />)}
+          </ul>
+        </div>
       </div>
     </section>
   )

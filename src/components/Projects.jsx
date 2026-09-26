@@ -4,6 +4,7 @@ import { ArrowUpRight } from '@phosphor-icons/react'
 import { letitsync as p } from '../data.js'
 import SyncDemo from './SyncDemo.jsx'
 import NextProject from './NextProject.jsx'
+import LogoTile3D from './LogoTile3D.jsx'
 import { EASE, reveal3d as reveal } from './motionPresets.js'
 
 // The real app, in a phone that leans toward the pointer.
@@ -64,7 +65,7 @@ export default function Projects() {
           <div className="product-grid">
             <div>
               <div className="product-id">
-                <img src={p.logo} alt="" width="56" height="56" />
+                <LogoTile3D size={64} />
                 <div>
                   <h3 id="lis-title">{p.name}</h3>
                   <span className="product-status mono">

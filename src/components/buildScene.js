@@ -188,24 +188,33 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
   // ---- devices, links and pulses ----
   const DEV = 4
   const devices = [], links = [], pulses = []
+  // Where each phone sits and how big it is. The nearest one is modest; the ones
+  // off to the sides and behind are pushed far back and made smaller still.
+  const DEVICE_SPOTS = [
+    { pos: [1.3, -0.6, 3.4], size: 0.62 },   // nearest the viewer
+    { pos: [-6.4, 0.0, 0.4], size: 0.42 },  // far left
+    { pos: [5.0, 0.3, -2.8], size: 0.42 },   // far right
+    { pos: [-1.8, 0.4, -5.8], size: 0.36 },  // far behind
+  ]
+  const SCREEN_IDLE = '#2e2b27'
+  const SCREEN_LIT = '#a97662' // the coral flash at 70% brightness
   const bodyMat = new MeshStandardMaterial({ color: '#141413', roughness: 0.35, metalness: 0.3 })
   for (let d = 0; d < DEV; d++) {
-    const ang = Math.PI / 4 + (d * Math.PI * 2) / DEV
+    const spot = DEVICE_SPOTS[d]
     const g = new Group()
     const body = new Mesh(new BoxGeometry(0.62, 1.2, 0.08), bodyMat)
-    const screen = new Mesh(new PlaneGeometry(0.52, 1.06), new MeshBasicMaterial({ color: '#22201d', toneMapped: false }))
+    const screen = new Mesh(new PlaneGeometry(0.52, 1.06), new MeshBasicMaterial({ color: SCREEN_IDLE, toneMapped: false }))
     screen.position.z = 0.045
+    // The glow stays inside the screen: only the screen itself lights up.
     g.add(body, screen)
-    g.position.set(Math.cos(ang) * 4.6, -0.2, Math.sin(ang) * 3.4)
-    g.lookAt(0, -0.2, 0)
-    g.rotateY(Math.PI)
+    g.position.set(...spot.pos)
     g.scale.setScalar(0.001)
-    g.userData = { screen, flash: 0 }
+    g.userData = { screen, flash: 0, size: spot.size }
     world.add(g)
     devices.push(g)
 
     const from = new Vector3(0, 1.95, 0)
-    const to = g.position.clone().add(new Vector3(0, 0.7, 0))
+    const to = g.position.clone().add(new Vector3(0, 0.62 * spot.size, 0))
     const mid = from.clone().lerp(to, 0.5).add(new Vector3(0, 1.6, 0))
     const curve = new QuadraticBezierCurve3(from, mid, to)
     const pts = curve.getPoints(48)
@@ -214,12 +223,12 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     const line = new Line(lg, new LineBasicMaterial({ color: '#cc785c', transparent: true, opacity: 0.75 }))
     world.add(line)
     links.push({ line, curve })
-    const p = new Mesh(new SphereGeometry(0.075, 16, 12), new MeshBasicMaterial({ color: '#ffd2bf', toneMapped: false }))
+    const p = new Mesh(new SphereGeometry(0.06, 16, 12), new MeshBasicMaterial({ color: '#ffd2bf', toneMapped: false }))
     p.visible = false
     world.add(p)
     pulses.push(p)
   }
-  const DRIFT = [0, 0.29, 0.53, 0.77]
+  const pulseState = Array.from({ length: DEV }, () => ({ u: 0, dur: 0.9 + Math.random() * 1.1, wait: Math.random() * 2 }))
 
   // ---- interaction ----
   const ndc = new Vector2(-9, -9)
@@ -241,7 +250,6 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     const p = prog.cur
     const sBuild = ramp(p, 0.18, 0.5)
     const sShip = ramp(p, 0.52, 0.72)
-    const sSync = ramp(p, 0.8, 0.93)
     // Opening fade: blocks grow in one by one over the first ~2 s.
     const intro = reducedMotion ? 10 : t
 
@@ -318,10 +326,12 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
 
     devices.forEach((g, d) => {
       const k = ease(ramp(sShip, 0.3 + d * 0.08, 0.7 + d * 0.08))
-      g.scale.setScalar(Math.max(0.001, k))
       const ud = g.userData
-      ud.flash *= 0.9
-      ud.screen.material.color.set('#22201d').lerp(tmpC.set('#e0906f'), Math.min(1, ud.flash))
+      g.scale.setScalar(Math.max(0.001, k * ud.size))
+      // Every phone turns its screen toward the camera, so each one is seen lighting up.
+      g.lookAt(camera.position)
+      ud.flash = damp(ud.flash, 0, 4, dt)
+      ud.screen.material.color.set(SCREEN_IDLE).lerp(tmpC.set(SCREEN_LIT), Math.min(1, ud.flash))
     })
 
     links.forEach(({ line }, d) => {
@@ -329,15 +339,27 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
       line.geometry.setDrawRange(0, Math.floor(49 * k))
     })
 
-    // Pulses: one beat every 1.4 s. Each device starts at its own offset and
-    // the offsets shrink to zero as the story reaches "sync".
+    // Pulses: each phone gets its own, at random moments and random speeds,
+    // so they arrive independently rather than together.
     const live = sShip > 0.95
     pulses.forEach((pm, d) => {
-      pm.visible = live
-      if (!live) return
-      const phase = (reducedMotion ? 0.999 : ((t / 1.4 + DRIFT[d] * (1 - sSync)) % 1))
-      pm.position.copy(links[d].curve.getPoint(phase))
-      if (phase > 0.95) devices[d].userData.flash = 1
+      const s = pulseState[d]
+      if (!live) { pm.visible = false; return }
+      if (reducedMotion) { pm.visible = false; return }
+      if (s.wait > 0) {
+        s.wait -= dt
+        pm.visible = false
+        return
+      }
+      s.u += dt / s.dur
+      if (s.u >= 1) {
+        devices[d].userData.flash = 1
+        Object.assign(s, { u: 0, dur: 0.9 + Math.random() * 1.1, wait: 0.2 + Math.random() * 2.4 })
+        pm.visible = false
+        return
+      }
+      pm.visible = true
+      pm.position.copy(links[d].curve.getPoint(s.u))
     })
   }
 

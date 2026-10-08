@@ -344,8 +344,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   background: var(--canvas); color: var(--body); font: 500 13px/1 var(--sans);
 }
 .next-status i { width: 8px; height: 8px; border-radius: 50%; background: #d4a017; animation: breathe 1.6s var(--ease) infinite; }
-.next-host { font-size: 15px; color: var(--muted); }
-.next-host span { color: var(--primary); display: inline-block; min-width: 7ch; font-variant-numeric: tabular-nums; }
+.next-host { font-size: 15px; color: var(--body); }
+.next-host span { color: var(--ink); display: inline-block; min-width: 7ch; font-variant-numeric: tabular-nums; }
 .next-skeleton { display: grid; gap: 8px; max-width: 420px; }
 .next-skeleton i {
   display: block; height: 8px; border-radius: 4px;
@@ -355,7 +355,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .next-skeleton i:nth-child(2) { width: 82%; animation-delay: .15s; }
 .next-skeleton i:nth-child(3) { width: 58%; animation-delay: .3s; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.next-note { color: var(--muted); font-size: 15px; }
+.next-note { color: var(--body); font-size: 15px; }
 
 /* team */
 .members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1200px; }

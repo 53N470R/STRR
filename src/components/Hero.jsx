@@ -33,9 +33,13 @@ export default function Hero() {
   const canvasRef = useRef(null)
   const apiRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [storyVisible, setStoryVisible] = useState(false)
+  const [copyVisible, setCopyVisible] = useState(true)
   const [paused, setPaused] = useState(false)
   const [stage, setStage] = useState(0)
   const [rect, setRect] = useState({ t: 0, r: 0, b: 0, l: 0 })
+  const staticMode = !!reduce || failed
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
   const open = useTransform(scrollYProgress, (v) => ramp(v, 0.01, OPEN_END))
@@ -54,6 +58,8 @@ export default function Hero() {
   const uiEvents = useTransform(uiOpacity, (v) => (v > 0.5 ? 'auto' : 'none'))
   const slotUi = useTransform(uiOpacity, (v) => 1 - v)
   const slotEvents = useTransform(uiOpacity, (v) => (v > 0.5 ? 'none' : 'auto'))
+  useMotionValueEvent(uiOpacity, 'change', (v) => setStoryVisible(v > 0.5))
+  useMotionValueEvent(copyOpacity, 'change', (v) => setCopyVisible(v > 0.05))
 
   function togglePause() {
     apiRef.current?.setPaused(!paused)
@@ -93,16 +99,25 @@ export default function Hero() {
   useEffect(() => { refocus(open.get()) }, [rect, ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    setReady(false)
+    setFailed(false)
+    setPaused(false)
+    if (reduce) return
     let disposed = false
     let observer
+    const canvas = canvasRef.current
+    const onContextLost = () => {
+      if (disposed) return
+      observer?.disconnect()
+      apiRef.current?.dispose()
+      apiRef.current = null
+      setReady(false)
+      setFailed(true)
+    }
+    canvas.addEventListener('webglcontextlost', onContextLost)
     import('./buildScene.js').then(async ({ createBuildScene }) => {
       if (disposed || !canvasRef.current) return
-      let api
-      try {
-        api = await createBuildScene(canvasRef.current, { reducedMotion: !!reduce })
-      } catch {
-        return
-      }
+      const api = await createBuildScene(canvasRef.current)
       if (disposed) { api.dispose(); return }
       apiRef.current = api
       api.setColors(readColors())
@@ -110,9 +125,10 @@ export default function Hero() {
       observer = new MutationObserver(() => apiRef.current?.setColors(readColors()))
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
       setReady(true)
-    })
+    }).catch(() => { if (!disposed) setFailed(true) })
     return () => {
       disposed = true
+      canvas.removeEventListener('webglcontextlost', onContextLost)
       observer?.disconnect()
       apiRef.current?.dispose()
       apiRef.current = null
@@ -136,12 +152,12 @@ export default function Hero() {
   const cur = STAGES[stage]
 
   return (
-    <section ref={sectionRef} className={`hero-pin${reduce ? ' is-static' : ''}`} aria-labelledby="hero-title">
+    <section ref={sectionRef} className={`hero-pin${staticMode ? ' is-static' : ''}`} aria-labelledby="hero-title">
       <div id="top" />
       <div className="hero-sticky" ref={stageRef} onPointerMove={onPointerMove} onPointerLeave={() => apiRef.current?.setPointer(null)}>
         <motion.div
           className="hero-stage"
-          style={{ clipPath }}
+          style={staticMode ? undefined : { clipPath }}
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
@@ -156,7 +172,7 @@ export default function Hero() {
         </motion.div>
 
         <div className="wrap hero-layout">
-          <motion.div className="hero-head" style={{ opacity: copyOpacity, y: copyY }}>
+          <motion.div className="hero-head" style={staticMode ? { opacity: 1, y: 0 } : { opacity: copyOpacity, y: copyY }} inert={!staticMode && !copyVisible} aria-hidden={!staticMode && !copyVisible}>
             <div className="hero-head-main">
               <motion.a
                 className="badge"
@@ -202,6 +218,7 @@ export default function Hero() {
           </motion.div>
 
           <div className="hero-slot" ref={slotRef}>
+            {staticMode && <div className="hero-fallback" aria-hidden="true"><img src="./favicon.svg" alt="" width="160" height="160" /></div>}
             {!reduce && ready && (
               <motion.button
                 type="button"
@@ -210,6 +227,8 @@ export default function Hero() {
                 onClick={togglePause}
                 aria-label={paused ? 'Play the animation' : 'Pause the animation'}
                 aria-pressed={paused}
+                tabIndex={storyVisible ? -1 : 0}
+                aria-hidden={storyVisible}
               >
                 {paused ? <Play size={16} weight="fill" /> : <Pause size={16} weight="fill" />}
               </motion.button>
@@ -218,7 +237,7 @@ export default function Hero() {
         </div>
 
         {/* Story UI, shown once the stage is full screen */}
-        <motion.div className="story-ui" style={{ opacity: uiOpacity, pointerEvents: uiEvents }}>
+        <motion.div className="story-ui" style={{ opacity: uiOpacity, pointerEvents: uiEvents }} inert={staticMode || !ready || !storyVisible} aria-hidden={staticMode || !ready || !storyVisible}>
           <div className="wrap story-inner">
             <div className="story-caption" aria-live="polite">
               <AnimatePresence mode="wait">

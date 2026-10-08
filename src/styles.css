@@ -50,7 +50,7 @@
   --muted-soft: #85827b;
   --hairline: #2c2a26;
   --primary: #d9896d;
-  --primary-fill: #b8664a;
+  --primary-fill: #aa5c43;
   --primary-fill-press: #a0573d;
   --dark-line: #2c2a26;
   color-scheme: dark;
@@ -174,8 +174,10 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 
 .sheet {
   position: fixed; inset: 0; z-index: 40; background: var(--canvas);
+  margin: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; color: var(--ink);
   display: flex; flex-direction: column; padding: 12px var(--gutter) max(32px, env(safe-area-inset-bottom)); overscroll-behavior: contain;
 }
+.sheet::backdrop { background: var(--canvas); }
 .sheet-top { display: flex; align-items: center; justify-content: space-between; height: 40px; margin-bottom: 40px; }
 .sheet nav { display: grid; gap: 4px; }
 .sheet nav a { font: 400 40px/1.25 var(--serif); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
@@ -196,14 +198,17 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .is-static .hero-sticky { position: relative; top: 0; height: auto; min-height: 0; }
 .hero-stage { position: absolute; inset: 0; background: var(--dark); will-change: clip-path; }
 .hero-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.is-static .hero-stage { position: absolute; }
+.is-static .hero-stage { display: none; }
 
 .hero-layout {
   position: relative; z-index: 1; height: 100%;
   display: grid; grid-template-rows: auto 1fr; gap: clamp(20px, 3.2vh, 36px);
   padding-block: clamp(20px, 4vh, 48px) clamp(16px, 3vh, 32px);
 }
-.is-static .hero-layout { height: auto; grid-template-rows: auto 60vh; padding-bottom: 64px; }
+.is-static .hero-layout { height: auto; grid-template-rows: auto minmax(160px, 28vh); padding-bottom: 64px; }
+.hero-fallback { height: 100%; display: grid; place-items: center; }
+.hero-fallback img { width: 160px; height: 160px; }
+.is-static .hero-slot { background: var(--dark); border-radius: var(--r-xl); }
 .hero-head { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px 48px; align-items: end; }
 .hero-head-main { display: grid; gap: 20px; justify-items: start; }
 .hero-head-side { display: grid; gap: 20px; justify-items: start; padding-bottom: 8px; }
@@ -339,8 +344,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   background: var(--canvas); color: var(--body); font: 500 13px/1 var(--sans);
 }
 .next-status i { width: 8px; height: 8px; border-radius: 50%; background: #d4a017; animation: breathe 1.6s var(--ease) infinite; }
-.next-host { font-size: 15px; color: var(--muted); }
-.next-host span { color: var(--primary); display: inline-block; min-width: 7ch; font-variant-numeric: tabular-nums; }
+.next-host { font-size: 15px; color: var(--body); }
+.next-host span { color: var(--ink); display: inline-block; min-width: 7ch; font-variant-numeric: tabular-nums; }
 .next-skeleton { display: grid; gap: 8px; max-width: 420px; }
 .next-skeleton i {
   display: block; height: 8px; border-radius: 4px;
@@ -350,7 +355,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .next-skeleton i:nth-child(2) { width: 82%; animation-delay: .15s; }
 .next-skeleton i:nth-child(3) { width: 58%; animation-delay: .3s; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.next-note { color: var(--muted); font-size: 15px; }
+.next-note { color: var(--body); font-size: 15px; }
 
 /* team */
 .members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1200px; }
@@ -601,3 +606,28 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
     radial-gradient(circle, #cc785c 0 3.2px, transparent 3.8px) left 28px bottom 0 / 8px 8px no-repeat,
     radial-gradient(circle, var(--node) 0 2.6px, transparent 3.2px) right 28px bottom 0 / 8px 8px no-repeat;
 }
+
+/* Fade the decorative photo edges without fading contact text. A dark
+   backing keeps names and links readable over every portrait. */
+.member.has-photo { -webkit-mask-image: none; mask-image: none; }
+.member.has-photo .member-photo, .member.has-photo .member-shade {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 12%, #000 95%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 12%, #000 95%, transparent 100%);
+  mask-composite: intersect;
+}
+.member.has-photo .member-body { background: #141413; padding: 16px; border-radius: var(--r-lg); }
+
+/* email line on a team card */
+.member-mail {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; justify-self: start;
+  color: var(--body); font: 500 15px/1.2 var(--sans); text-decoration: none; overflow-wrap: anywhere;
+}
+.member-mail:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.member.has-photo .member-mail { color: rgba(250, 249, 245, .92); }
+.member.has-photo .member-mail:hover { color: #fff; }
+.member-id { gap: 4px; }

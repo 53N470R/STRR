@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDown, List, Moon, Sun, X } from '@phosphor-icons/react'
 import Brand from './Brand.jsx'
@@ -62,15 +62,27 @@ export default function Nav() {
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const menuRef = useRef(null)
+  const openerRef = useRef(null)
   const active = useActiveSection()
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 8))
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', onKey)
+    const dialog = menuRef.current
+    const previousOverflow = document.body.style.overflow
+    dialog.showModal()
+    dialog.querySelector('[aria-label="Close menu"]').focus()
     document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+    const desktop = matchMedia('(min-width: 861px)')
+    const onResize = () => { if (desktop.matches) setOpen(false) }
+    desktop.addEventListener('change', onResize)
+    return () => {
+      desktop.removeEventListener('change', onResize)
+      dialog.close()
+      document.body.style.overflow = previousOverflow
+      openerRef.current?.focus({ preventScroll: true })
+    }
   }, [open])
 
   return (
@@ -94,28 +106,36 @@ export default function Nav() {
             <a className="btn btn-primary btn-sm nav-cta" href="#projects">
               See Projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
             </a>
-            <button type="button" className="icon-btn nav-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+            <button ref={openerRef} type="button" className="icon-btn nav-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu">
               <List size={20} />
             </button>
           </div>
         </div>
       </header>
 
-      <AnimatePresence>
         {open && (
-          <motion.div
+          <motion.dialog
+            ref={menuRef}
+            id="mobile-menu"
             className="sheet"
             data-lenis-prevent
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
+            onCancel={(e) => { e.preventDefault(); setOpen(false) }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Tab') return
+              const controls = [...e.currentTarget.querySelectorAll('a[href], button:not([disabled])')]
+              const first = controls[0], last = controls.at(-1)
+              if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+              else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+            }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
             <div className="sheet-top">
-              <Brand />
+              <Brand onClick={() => setOpen(false)} />
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close menu" autoFocus>
                 <X size={20} />
               </button>
@@ -137,9 +157,8 @@ export default function Nav() {
             <a className="btn btn-primary" href="#projects" onClick={() => setOpen(false)}>
               See Projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
             </a>
-          </motion.div>
+          </motion.dialog>
         )}
-      </AnimatePresence>
     </>
   )
 }

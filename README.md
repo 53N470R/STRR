@@ -9,9 +9,9 @@ Connect this GitHub repo in Cloudflare (Workers & Pages → Create → Pages →
 | Setting | Value |
 |---|---|
 | Framework preset | None (or Vite) |
-| Build command | `npm run build` |
+| Build command | `npm run verify` |
 | Build output directory | `dist` |
-| Node version | picked up from `.node-version` (22) |
+| Node version | picked up from `.node-version` (24); verified locally with 24.19.0 |
 
 Then add `strr.tech` under the project's **Custom domains** tab. Every push to the main branch redeploys the site.
 
@@ -30,7 +30,7 @@ Privacy and terms are plain HTML in `privacy.html` and `terms.html`.
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -46,3 +46,26 @@ npm run dev
 ## Brand files
 
 `brand/` holds the logo as a GIF, MP4 and PNG (dark and light) for profile pictures and social posts. It is not part of the website build.
+
+## Security
+
+- `public/_headers` sends a strict Content-Security-Policy (only files from strr.tech may load; no inline scripts, no `eval`, no framing), HSTS, and the other standard hardening headers. If you ever add something from another domain (analytics, an embed, a font CDN), it will be blocked until you add that domain to the policy there.
+- No inline scripts: the theme switch lives in `public/theme.js` for that reason. Keep it that way.
+- Team email links are public contact information. Assembling them in the browser does not protect them from scraping.
+- `public/.well-known/security.txt` tells researchers how to report a problem.
+- Run `npm audit` regularly. Review and test dependency updates before deploying them.
+
+Settings that live in the Cloudflare dashboard, not in this repo:
+
+- SSL/TLS → Edge Certificates → turn on **Always Use HTTPS** (and HSTS there if you want it for all subdomains).
+- DNS → review DMARC reports and verify SPF/DKIM for legitimate senders before moving from `p=none` to `p=quarantine`, then `p=reject`. Enforcement reduces domain spoofing; it does not prevent every kind of impersonation.
+
+## Release checks
+
+`npm run verify` builds the site and checks deployed pages, asset references, button contrast, security policies, and accidental source/credential exposure. `npm run preview:production` serves `dist` locally with the deployment headers and real 404 responses. Vite's regular preview does not apply `_headers`.
+
+The mobile menu uses a native modal dialog, traps keyboard focus, closes on Escape or navigation, and restores focus. If the optional hero animation fails to load or initialize, the page uses a compact static hero. Reduced-motion visitors use that static hero without downloading its scene.
+
+For optional browser audits, install the isolated checker with `npm install --prefix audit/tools --no-save axe-core@4.14.0`, then run `npm run preview:production -- --audit`. The fixture and checker are excluded from `dist`. Add `--fail-scene` to test a missing animation chunk or `--reduced-motion` to test the JavaScript reduced-motion branch; the latter does not emulate the operating system's CSS media setting.
+
+Deploy the contents of `dist` including `_headers`, `404.html`, and `.well-known/security.txt`. Verify the live HTML's `application-version` is `1.0.1`, HTTP redirects to HTTPS, and the live response enforces the CSP and HSTS. Cloudflare dashboard and DNS settings cannot be verified by local build tests. Keep the preceding deployment available for rollback.

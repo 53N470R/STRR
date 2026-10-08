@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+
+const read = (path) => readFileSync(path, 'utf8')
+const luminance = (hex) => {
+  const values = hex.replace('#', '').match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722
+}
+
+test('primary labels meet normal-text contrast in both themes', () => {
+  const css = read('src/styles.css')
+  for (const [, color] of css.matchAll(/--primary-fill:\s*(#[a-f0-9]{6})/g)) {
+    const contrast = 1.05 / (luminance(color) + 0.05)
+    assert.ok(contrast >= 4.5, `${color} on white: ${contrast.toFixed(2)}:1, requires 4.5:1`)
+  }
+})
+
+test('build has all pages, a real 404, external theme bootstrap, and security contact', () => {
+  for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html', 'theme.js', '_headers', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'og-image.png']) assert.ok(existsSync('dist/' + file), `Missing dist/${file}`)
+  for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html']) {
+    const html = read('dist/' + file)
+    assert.ok(!/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html), `${file}: inline script violates CSP`)
+    for (const [, url] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
+      if (/^(?:https?:|mailto:)/.test(url)) continue
+      const target = resolve('dist', url.startsWith('/') ? url.slice(1) : url)
+      assert.ok(existsSync(target), `${file}: broken local resource ${url}`)
+    }
+  }
+})
+
+test('CSS font and image references exist in the deployment', () => {
+  for (const file of readdirSync('dist/assets').filter(n => n.endsWith('.css'))) {
+    const css = read('dist/assets/' + file)
+    for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      if (/^(?:data:|https?:|#)/.test(url)) continue
+      assert.ok(existsSync(resolve(dirname('dist/assets/' + file), url)), `${file}: missing ${url}`)
+    }
+  }
+})
+
+test('deployment enforces script, framing, and transport policies', () => {
+  const headers = read('dist/_headers')
+  for (const value of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'none'", 'Strict-Transport-Security: max-age=31536000', 'X-Content-Type-Options: nosniff']) assert.ok(headers.includes(value), `Missing ${value}`)
+  assert.ok(!/script-src[^;\n]*unsafe-(?:inline|eval)/.test(headers))
+})
+
+test('deployment contains no source maps, credentials, or source tree', () => {
+  const files = readdirSync('dist', { recursive: true })
+  assert.ok(!files.some(n => /(?:^|[\\/])(?:\.env(?:\.|$)|\.git|node_modules|src)(?:[\\/]|$)|\.(?:map|pem|key)$/.test(n)))
+  for (const file of files.filter(n => /\.(?:js|html|json)$/.test(n))) {
+    assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bAKIA[A-Z0-9]{16}\b|\bghp_[A-Za-z0-9]{30,}\b|\bsk-proj-[A-Za-z0-9_-]{32,}\b/.test(read('dist/' + file)), `Credential pattern in ${file}`)
+  }
+})

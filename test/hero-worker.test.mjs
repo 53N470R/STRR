@@ -45,8 +45,13 @@ test('hero worker preserves scene commands, dimensions, pause and visibility; di
       { type: 'setProgress', args: [.82] }, { type: 'setPointer', args: [.3, -.2] },
       { type: 'setFocus', args: [.1, .4] }, { type: 'setColors', args: [{ bg: '#141413' }] }, { type: 'setPaused', args: [true] },
     ])
-    f.canvas.clientWidth = 600; f.observers[0].callback()
-    assert.deepEqual(worker.messages.at(-1).message, { type: 'setViewport', args: [{ width: 600, height: 600, pixelRatio: 1.75 }] })
+    // Native ResizeObserver supplies measured content sizes; do not read layout again.
+    Object.defineProperties(f.canvas, {
+      clientWidth: { get() { throw new Error('Unexpected resize layout read') } },
+      clientHeight: { get() { throw new Error('Unexpected resize layout read') } },
+    })
+    f.observers[0].callback([{ target: f.canvas, contentRect: { width: 600.4, height: 480.4 } }])
+    assert.deepEqual(worker.messages.at(-1).message, { type: 'setViewport', args: [{ width: 600, height: 480, pixelRatio: 1.75 }] })
     f.observers[1].callback([{ isIntersecting: false }])
     assert.deepEqual(worker.messages.at(-1).message, { type: 'setVisible', args: [false] })
     document.hidden = true; f.observers[1].callback([{ isIntersecting: true }]); f.listeners.get('visibilitychange')()

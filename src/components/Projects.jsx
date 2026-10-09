@@ -54,8 +54,17 @@ function spot(e) {
   el.style.setProperty('--spot', 1)
 }
 
-export default function Projects() {
+// Keep availability refreshes out of the phone, logo and waveform render paths.
+function ProjectAvailability() {
   const { status, checkedAt } = useProjectStatus()
+  return (
+    <span className="product-status mono" aria-live="polite" title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}>
+      <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {statusText(status)} at {p.host}
+    </span>
+  )
+}
+
+export default function Projects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="wrap">
@@ -71,9 +80,7 @@ export default function Projects() {
                 <LogoTile3D size={64} />
                 <div>
                   <h3 id="lis-title">{p.name}</h3>
-                  <span className="product-status mono" aria-live="polite" title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}>
-                    <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {statusText(status)} at {p.host}
-                  </span>
+                  <ProjectAvailability />
                 </div>
               </div>
               <p className="product-blurb">{p.blurb}</p>

@@ -298,7 +298,8 @@ export async function createBuildScene(canvas, { reducedMotion = false, signal, 
     world.rotation.y = -look.x * 0.16
     world.rotation.x = look.y * 0.07
     camera.updateMatrixWorld()
-    world.updateMatrixWorld()
+    // Projection needs this group's matrix; rendering updates its children later.
+    world.updateWorldMatrix(true, false)
 
     const hoverOn = pointerActive && sShip < 0.9
     for (let i = 0; i < N; i++) {

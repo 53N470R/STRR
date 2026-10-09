@@ -136,7 +136,6 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
     // The network leans away from the pointer and turns very slowly on its own.
     world.rotation.y = -pointer.x * 0.18 + (reducedMotion ? 0 : Math.sin(t * 0.05) * 0.08)
     world.rotation.x = pointer.y * 0.1
-    world.updateMatrixWorld()
 
     for (let i = 0; i < all.length; i++) {
       const h = all[i], p = pos[i]
@@ -155,7 +154,7 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
     // Nodes near the pointer glow; the nearest ones get a line to it.
     const near = []
     for (let i = 0; i < N; i++) {
-      const d = pos[i].distanceTo(ptrWorld)
+      const d = pointer.active ? pos[i].distanceTo(ptrWorld) : Infinity
       const want = pointer.active ? Math.max(0, 1 - d / 3.6) : 0
       heat[i] = damp(heat[i], want, want > heat[i] ? 8 : 2, dt)
       if (pointer.active && d < 4.2) near.push([d, i])
@@ -167,20 +166,25 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
     for (let k = 0; k < MAX_POINTER_LINKS; k++) {
       const n = near[k]
       const q = n ? pos[n[1]] : ptrWorld
-      ptrArr.set([ptrWorld.x, ptrWorld.y, ptrWorld.z, q.x, q.y, q.z], k * 6)
+      const offset = k * 6
+      ptrArr[offset] = ptrWorld.x; ptrArr[offset + 1] = ptrWorld.y; ptrArr[offset + 2] = ptrWorld.z
+      ptrArr[offset + 3] = q.x; ptrArr[offset + 4] = q.y; ptrArr[offset + 5] = q.z
     }
     ptrMat.opacity = 0.55 * pointer.strength
 
     for (let h = 0; h < HUBS; h++) {
       const p = pos[N + h]
-      hubArr.set([p.x, p.y, p.z], h * 3)
+      const offset = h * 3
+      hubArr[offset] = p.x; hubArr[offset + 1] = p.y; hubArr[offset + 2] = p.z
     }
     // Hubs breathe gently, out of step with each other.
     haloMat.size = 2.2 + (reducedMotion ? 0 : Math.sin(t * 1.4) * 0.35)
 
     pairs.forEach(([a, b], k) => {
       const A = pos[a], B = pos[b]
-      linkArr.set([A.x, A.y, A.z, B.x, B.y, B.z], k * 6)
+      const offset = k * 6
+      linkArr[offset] = A.x; linkArr[offset + 1] = A.y; linkArr[offset + 2] = A.z
+      linkArr[offset + 3] = B.x; linkArr[offset + 4] = B.y; linkArr[offset + 5] = B.z
     })
 
     sparks.forEach((s, k) => {
@@ -192,7 +196,8 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
       }
       const a = pos[s.path[s.seg]], b = pos[s.path[Math.min(s.seg + 1, s.path.length - 1)]]
       tmp.copy(a).lerp(b, s.t)
-      sparkArr.set([tmp.x, tmp.y, tmp.z], k * 3)
+      const offset = k * 3
+      sparkArr[offset] = tmp.x; sparkArr[offset + 1] = tmp.y; sparkArr[offset + 2] = tmp.z
     })
 
     nodeGeo.attributes.position.needsUpdate = true

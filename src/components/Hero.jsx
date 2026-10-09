@@ -27,8 +27,23 @@ function readColors() {
   return { bg: s.getPropertyValue('--dark').trim() }
 }
 
-export default function Hero() {
+// Status polling only needs to update this badge, not the scroll story or scene.
+function HeroStatus() {
   const { status, checkedAt } = useProjectStatus()
+  return (
+    <a
+      className="badge"
+      href={LETITSYNC_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}
+    >
+      <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {status === 'online' ? 'LetItSync is live' : `LetItSync · ${statusText(status)}`}
+    </a>
+  )
+}
+
+export default function Hero() {
   const reduce = useReducedMotion()
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -83,7 +98,8 @@ export default function Hero() {
       const c = slotRef.current?.getBoundingClientRect()
       if (!s || !c) return
       stageSizeRef.current = { width: s.width, height: s.height }
-      setRect({ t: c.top - s.top, r: s.right - c.right, b: s.bottom - c.bottom, l: c.left - s.left })
+      const next = { t: c.top - s.top, r: s.right - c.right, b: s.bottom - c.bottom, l: c.left - s.left }
+      setRect(current => current.t === next.t && current.r === next.r && current.b === next.b && current.l === next.l ? current : next)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -190,15 +206,7 @@ export default function Hero() {
         <div className="wrap hero-layout">
           <motion.div className="hero-head" style={staticMode ? { opacity: 1, y: 0 } : { opacity: copyOpacity, y: copyY }} inert={!staticMode && !copyVisible} aria-hidden={!staticMode && !copyVisible}>
             <div className="hero-head-main">
-              <a
-                className="badge"
-                href={LETITSYNC_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}
-              >
-                <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {status === 'online' ? 'LetItSync is live' : `LetItSync · ${statusText(status)}`}
-              </a>
+              <HeroStatus />
               <h1 id="hero-title" className="display-xl hero-title" aria-label={TITLE.join(' ')}>
                 {TITLE.map((line, i) => (
                   <span className="line-mask" key={line} aria-hidden="true">

@@ -15,7 +15,7 @@ export async function createHeroScene(canvas, { signal, onContextLost } = {}) {
   let settled = false, disposed = false, transferred = false, ro, io, timer
   let visible = true
   const send = (type, ...args) => { if (!disposed) worker.postMessage({ type, args }) }
-  const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, pixelRatio: window.devicePixelRatio || 1 })
+  const viewport = (rect) => ({ width: rect ? Math.round(rect.width) : canvas.clientWidth, height: rect ? Math.round(rect.height) : canvas.clientHeight, pixelRatio: window.devicePixelRatio || 1 })
   const onVisibility = () => send('setVisible', visible && !document.hidden)
   let rejectPending
   const dispose = () => {
@@ -48,7 +48,7 @@ export async function createHeroScene(canvas, { signal, onContextLost } = {}) {
         } catch { fail() }
       } else if (data.type === 'ready') {
         clearTimeout(timer); settled = true
-        ro = new ResizeObserver(() => send('setViewport', viewport()))
+        ro = new ResizeObserver(([entry]) => send('setViewport', viewport(entry.contentRect)))
         ro.observe(canvas)
         io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; onVisibility() })
         io.observe(canvas)

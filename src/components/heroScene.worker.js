@@ -17,7 +17,7 @@ self.postMessage({ type: 'supported', value: supported })
 self.onmessage = async ({ data }) => {
   if (data.type === 'init') {
     try {
-      const font = new FontFace('JetBrains Mono Variable', `url("${monoFont}")`, { weight: '400 500' })
+      const font = new FontFace('JetBrains Mono Variable', `url("${monoFont}")`, { weight: '400 500', display: 'swap' })
       try { self.fonts.add(await font.load()) } catch { /* Match the existing system-font fallback. */ }
       data.canvas.addEventListener('webglcontextlost', () => {
         controller.abort(); api?.dispose()

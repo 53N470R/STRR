@@ -1,0 +1,6 @@
+# How to report a security problem with strr.tech or its subdomains.
+# Email addresses are on the team section of the site.
+Contact: https://strr.tech/#team
+Expires: 2027-10-08T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://strr.tech/.well-known/security.txt

@@ -2,12 +2,11 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 const TEXT =
-  'STRR is a small team that makes software. We pick a problem we actually have, build the smallest thing that fixes it, and put it online at its own address. If people keep using it, it gets more of our time.'
+  'Founded on 22 September 2026, STRR is an independent technology venture building practical digital products. We pick a problem we actually have, build the smallest thing that fixes it, and put it online at its own address. If people keep using it, it gets more of our time.'
 
-// Words brighten as you read down the page, so the paragraph is read at the
-// pace of the scroll rather than skimmed.
+// Words brighten on scroll while remaining readable before they animate.
 function Word({ children, progress, range }) {
-  const opacity = useTransform(progress, range, [0.18, 1])
+  const opacity = useTransform(progress, range, [0.65, 1])
   return <motion.span className="mw" style={{ opacity }}>{children} </motion.span>
 }
 

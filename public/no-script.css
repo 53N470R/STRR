@@ -1,0 +1,14 @@
+/* Only loaded when JavaScript is disabled: expose the same existing content. */
+.hero-pin { height: auto; }
+.hero-sticky { position: relative; top: 0; height: auto; min-height: 0; }
+.hero-stage, .hero-slot, .story-ui, .sd button, .nav-right { display: none; }
+.hero-layout { height: auto; padding-bottom: 64px; }
+.hero-head, .hero-head-side, .badge, .section-head, .product, .facts li,
+.phone, .member-slot, .next-card, .line, .wm-mask > span { opacity: 1 !important; transform: none !important; }
+.mw { opacity: 1 !important; }
+.nav-links { display: flex; }
+@media (max-width: 860px) {
+  .nav-inner { gap: 16px; }
+  .nav-links { gap: 12px; }
+  .nav-links a { font-size: 13px; }
+}

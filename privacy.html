@@ -5,17 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Privacy | STRR</title>
     <meta name="description" content="What strr.tech collects about you: almost nothing." />
-    <link rel="canonical" href="https://strr.tech/privacy.html" />
+    <link rel="canonical" href="https://strr.tech/privacy" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="STRR" />
+    <meta property="og:title" content="Privacy | STRR" />
+    <meta property="og:description" content="What strr.tech collects about you: almost nothing." />
+    <meta property="og:url" content="https://strr.tech/privacy" />
+    <meta property="og:image" content="https://strr.tech/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Privacy | STRR" />
+    <meta name="twitter:description" content="What strr.tech collects about you: almost nothing." />
+    <meta name="twitter:image" content="https://strr.tech/og-image.png" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <script>
-      (function () {
-        var t = null
-        try { t = localStorage.getItem('strr-theme') } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        document.documentElement.dataset.theme = t
-      })()
-    </script>
+    <script src="./theme.js"></script>
     <link rel="stylesheet" href="/src/legal.css" />
   </head>
   <body>

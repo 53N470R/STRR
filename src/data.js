@@ -3,14 +3,18 @@
 // Leave empty to keep email off the site.
 export const CONTACT_EMAIL = ''
 
+// Team mailboxes all live on this domain.
+export const MAIL_DOMAIN = 'strr.tech'
+
 export const LETITSYNC_URL = 'https://letitsync.strr.tech'
 
 // The team. Paste full profile URLs, e.g. 'https://github.com/username'.
-// An empty link is simply not shown. `photo` (optional) fills the card background;
+// An empty link is simply not shown. `email` (optional) is just the part before the @ (the site adds @strr.tech itself, so
+// email addresses remain public and can be scraped). `photo` (optional) fills the card background;
 // put the image in public/team/. `photoPos` (optional) picks the focal point, e.g. '50% 25%'.
 export const team = [
-  { name: 'Jayesh', role: 'Founder', github: 'https://github.com/53N470R', linkedin: 'https://in.linkedin.com/in/jayesh-seervi', photo: './team/jayesh.webp', photoPos: '49% 50%' },
-  { name: 'Manas', role: 'Co-founder', github: 'https://github.com/manasbillore', linkedin: 'https://in.linkedin.com/in/manas-billore-912b5b384', photo: './team/manas.webp' },
+  { name: 'Jayesh', role: 'Founder', email: 'jayesh', github: 'https://github.com/53N470R', linkedin: 'https://in.linkedin.com/in/jayesh-seervi', photo: './team/jayesh.webp', photoPos: '49% 50%' },
+  { name: 'Manas', role: 'Co-founder', email: 'manas', github: 'https://github.com/manasbillore', linkedin: 'https://in.linkedin.com/in/manas-billore-912b5b384', photo: './team/manas.webp' },
   { name: 'Kushal', role: '“Mbappe Special”', github: '', linkedin: '', photo: './team/kushal.webp', photoPos: '52% 24%' },
 ]
 

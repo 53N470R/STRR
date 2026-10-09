@@ -33,19 +33,23 @@ export default function LogoTile3D({ size = 72, label }) {
   // Keep the wave travelling, one full wavelength every 1.3 s, while on screen.
   useEffect(() => {
     if (reduce || !waveRef.current) return
-    let raf = 0, visible = true
+    let raf = 0, visible = false
     const start = performance.now()
     const tick = (now) => {
       waveRef.current?.setAttribute('d', wavePath(((now - start) / 1300) * Math.PI * 2))
-      raf = visible ? requestAnimationFrame(tick) : 0
+      raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0
+    }
+    const resume = () => {
+      cancelAnimationFrame(raf)
+      raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0
     }
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
-      if (visible && !raf) raf = requestAnimationFrame(tick)
+      resume()
     })
     io.observe(waveRef.current)
-    raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); io.disconnect() }
+    document.addEventListener('visibilitychange', resume)
+    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', resume) }
   }, [reduce])
   const px = useMotionValue(0)
   const py = useMotionValue(0)

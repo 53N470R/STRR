@@ -6,6 +6,7 @@ import SyncDemo from './SyncDemo.jsx'
 import NextProject from './NextProject.jsx'
 import LogoTile3D from './LogoTile3D.jsx'
 import { EASE, reveal3d as reveal } from './motionPresets.js'
+import { useProjectStatus, statusText, statusDotStyle } from '../ProjectStatus.jsx'
 
 // The real app, in a phone that leans toward the pointer.
 function Phone() {
@@ -33,10 +34,10 @@ function Phone() {
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 1, ease: EASE, delay: 0.1 }}
       >
-        <div className="phone-screen">
+        <div className="phone-screen" role="img" aria-label="LetItSync join screen: enter your name and a room code, or create a new room.">
           <span className="phone-notch" aria-hidden="true" />
-          <img className="shot-dark" src={p.shots.dark} alt="LetItSync join screen: enter your name and a room code, or create a new room." width="560" height="963" loading="lazy" />
-          <img className="shot-light" src={p.shots.light} alt="" width="560" height="963" loading="lazy" />
+          <img className="shot-dark" src={p.shots.dark} alt="" width="560" height="963" loading="lazy" decoding="async" />
+          <img className="shot-light" src={p.shots.light} alt="" width="560" height="963" loading="lazy" decoding="async" />
         </div>
       </motion.div>
     </div>
@@ -53,6 +54,7 @@ function spot(e) {
 }
 
 export default function Projects() {
+  const { status, checkedAt } = useProjectStatus()
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="wrap">
@@ -68,8 +70,8 @@ export default function Projects() {
                 <LogoTile3D size={64} />
                 <div>
                   <h3 id="lis-title">{p.name}</h3>
-                  <span className="product-status mono">
-                    <span className="live-dot" aria-hidden="true" /> Live at {p.host}
+                  <span className="product-status mono" aria-live="polite" title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}>
+                    <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {statusText(status)} at {p.host}
                   </span>
                 </div>
               </div>

@@ -1,28 +1,37 @@
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView, useReducedMotion } from 'motion/react'
 import { reveal3d } from './motionPresets.js'
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'
 const LEN = 7
 
 // The next project's name isn't decided, so its address keeps scrambling.
-function useScramble(reduce) {
+function useScramble(reduce, ref) {
   const [name, setName] = useState('•'.repeat(LEN))
+  const visible = useInView(ref)
   useEffect(() => {
-    if (reduce) return
-    const id = setInterval(() => {
+    if (reduce || !visible) return
+    let id
+    const scramble = () => {
       setName(Array.from({ length: LEN }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''))
-    }, 110)
-    return () => clearInterval(id)
-  }, [reduce])
+    }
+    const resume = () => {
+      clearInterval(id)
+      if (!document.hidden) id = setInterval(scramble, 110)
+    }
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', resume) }
+  }, [reduce, visible])
   return name
 }
 
 export default function NextProject() {
+  const ref = useRef(null)
   const reduce = useReducedMotion()
-  const name = useScramble(reduce)
+  const name = useScramble(reduce, ref)
   return (
-    <motion.article className="next-card" {...reveal3d} aria-label="Next project, coming soon">
+    <motion.article ref={ref} className="next-card" {...reveal3d} aria-label="Next project, coming soon">
       <div className="next-icon" aria-hidden="true">
         <span className="next-ring" />
         <span className="next-core" />

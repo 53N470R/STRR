@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
-import { team } from '../data.js'
+import { EnvelopeSimple, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
+import { MAIL_DOMAIN, team } from '../data.js'
 import { EASE, reveal3d } from './motionPresets.js'
 
 // Each member is a card that tilts in 3D toward the pointer; the initial
@@ -26,6 +26,9 @@ function Member({ m, i }) {
     py.set((e.clientY - r.top) / r.height - 0.5)
   }
   function reset() { px.set(0); py.set(0) }
+
+  // Put together only in the browser, when the card is drawn.
+  const email = m.email ? [m.email, MAIL_DOMAIN].join('@') : ''
 
   const links = [
     m.github && { href: m.github, label: `${m.name} on GitHub`, Icon: GithubLogo, text: 'GitHub' },
@@ -59,8 +62,13 @@ function Member({ m, i }) {
         <div className="member-id">
           <h3 className="member-name" translate="no">{m.name}</h3>
           {m.role && <p className="member-role">{m.role}</p>}
+          {email && (
+            <a className="member-mail" href={`mailto:${email}`} aria-label={`Email ${m.name} at ${email}`} translate="no">
+              <EnvelopeSimple size={16} weight="regular" aria-hidden="true" /> {email}
+            </a>
+          )}
         </div>
-        {links.length === 0 && <p className="member-soon">Links coming soon</p>}
+        {links.length === 0 && !m.email && <p className="member-soon">Links coming soon</p>}
         {links.length > 0 && (
           <div className="member-links">
             {links.map(({ href, label, Icon, text }) => (
@@ -100,7 +108,7 @@ function useTeamScene(sectionRef, canvasRef) {
         apiRef.current.setColors(readInk())
         observer = new MutationObserver(() => apiRef.current?.setColors(readInk()))
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-      })
+      }).catch(() => { /* Decorative network: keep the team cards available. */ })
     }, { rootMargin: '400px' })
     io.observe(sectionRef.current)
     return () => {

@@ -6,19 +6,26 @@ import Manifesto from './components/Manifesto.jsx'
 import Projects from './components/Projects.jsx'
 import Team from './components/Team.jsx'
 import Footer from './components/Footer.jsx'
+import { ProjectStatusProvider } from './ProjectStatus.jsx'
 
 function useSmoothScroll() {
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -72 } })
-    return () => lenis.destroy()
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    let lenis
+    const update = () => {
+      lenis?.destroy()
+      lenis = media.matches ? undefined : new Lenis({ autoRaf: true, lerp: 0.1, anchors: { offset: -72 } })
+    }
+    update()
+    media.addEventListener('change', update)
+    return () => { media.removeEventListener('change', update); lenis?.destroy() }
   }, [])
 }
 
 export default function App() {
   useSmoothScroll()
   return (
-    <>
+    <ProjectStatusProvider>
       <a className="skip" href="#main">Skip to content</a>
       <Nav />
       <main id="main">
@@ -28,6 +35,6 @@ export default function App() {
         <Team />
       </main>
       <Footer />
-    </>
+    </ProjectStatusProvider>
   )
 }

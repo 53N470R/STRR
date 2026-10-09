@@ -56,8 +56,8 @@ export default function Footer() {
           <div>
             <h2 className="footer-h">Legal</h2>
             <ul>
-              <li><a href="./privacy.html">Privacy</a></li>
-              <li><a href="./terms.html">Terms</a></li>
+              <li><a href="/privacy">Privacy</a></li>
+              <li><a href="/terms">Terms</a></li>
             </ul>
           </div>
         </div>

@@ -5,6 +5,18 @@ const TARGET = 'https://letitsync.strr.tech/'
 const TTL = 30_000
 const STATES = new Set(['online', 'offline', 'unknown'])
 const HTML_PATHS = new Set(['/', '/privacy', '/terms'])
+const BEACON_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js'
+const BEACON_REPORT = 'https://cloudflareinsights.com/cdn-cgi/rum'
+const EU_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' '))
+
+export function analyticsAllowed(request) {
+  // Trust Cloudflare's server-side geography, never client-supplied headers.
+  const country = request.cf?.country
+  return new URL(request.url).hostname === 'strr.tech'
+    && typeof country === 'string' && /^[A-Z]{2}$/.test(country)
+    && country !== 'XX' && country !== 'ZZ' && !EU_COUNTRIES.has(country)
+    && request.cf?.isEUCountry !== '1' && request.cf?.isEUCountry !== true
+}
 
 async function serveHTML(request, assets) {
   // A 304 could reuse an earlier response's nonce. Always return fresh HTML headers.
@@ -19,11 +31,24 @@ async function serveHTML(request, assets) {
   // Keep the existing hashes and same-origin policy; never enable unsafe-inline.
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
   const headers = new Headers(response.headers)
-  headers.set('Content-Security-Policy', policy.replace(/(^|;)(\s*script-src\s+[^;]*)/, `$1$2 'nonce-${nonce}'`))
+  const analytics = analyticsAllowed(request) && /(^|;)\s*connect-src\s/.test(policy)
+  let csp = policy.replace(/(^|;)(\s*script-src\s+[^;]*)/, `$1$2 'nonce-${nonce}'${analytics ? ` ${BEACON_SCRIPT}` : ''}`)
+  if (analytics) csp = csp.replace(/(^|;)(\s*connect-src\s+[^;]*)/, `$1$2 ${BEACON_REPORT}`)
+  headers.set('Content-Security-Policy', csp)
   headers.set('Cache-Control', 'private, no-store')
   headers.delete('ETag')
   headers.delete('Last-Modified')
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+  if (analytics) headers.delete('Content-Length')
+  const result = new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+  if (!analytics || request.method === 'HEAD') return result
+  return new HTMLRewriter()
+    .on('script', { element(element) {
+      if (element.hasAttribute('data-cf-beacon') || (element.getAttribute('src') || '').startsWith(BEACON_SCRIPT)) element.remove()
+    } })
+    .on('body', { element(element) {
+      element.append(`<!-- Cloudflare Web Analytics --><script type="module" async fetchpriority="low" nonce="${nonce}" src="${BEACON_SCRIPT}" data-cf-beacon='{"token":"ca88aa28bd38456aa5284264ddfb831b"}'></script><!-- End Cloudflare Web Analytics -->`, { html: true })
+    } })
+    .transform(result)
 }
 
 async function readHead(response) {

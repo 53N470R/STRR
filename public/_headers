@@ -1,9 +1,11 @@
-# Cloudflare Pages headers for strr.tech
+# Cloudflare Workers assets and Pages headers for strr.tech
 
 # Keep Pages aliases/previews out of search without noindex on strr.tech.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
 
 # Built JS/CSS/fonts have a content hash in the name, so they can be cached forever.

@@ -1,4 +1,5 @@
-// Cloudflare Pages advanced mode. Only /api/project-status invokes this worker.
+// Cloudflare Workers assets and Pages advanced mode share this entry point.
+// Only /api/project-status invokes this worker before static asset serving.
 // The target is fixed: this endpoint cannot proxy user-supplied URLs or cookies.
 const TARGET = 'https://letitsync.strr.tech/'
 const TTL = 30_000

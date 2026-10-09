@@ -1,10 +1,5 @@
-# Canonical aliases. HTTPS enforcement remains a Cloudflare edge setting.
-https://www.strr.tech/privacy.html https://strr.tech/privacy 301
-https://www.strr.tech/terms.html https://strr.tech/terms 301
-https://www.strr.tech/privacy/ https://strr.tech/privacy 301
-https://www.strr.tech/terms/ https://strr.tech/terms 301
-https://www.strr.tech/index.html https://strr.tech/ 301
-https://www.strr.tech/* https://strr.tech/:splat 301
+# Canonical paths supported by Workers assets and Pages.
+# Hostname redirects and HTTPS enforcement use Cloudflare zone redirect rules.
 /index.html / 301
 /privacy.html /privacy 301
 /privacy/ /privacy 301

@@ -2,7 +2,22 @@
 
 The home page for STRR: a small team building apps and prototypes, each on its own subdomain of strr.tech.
 
-## Deploy on Cloudflare Pages
+## Deploy the existing Cloudflare Worker
+
+The production site uses the Worker named `strr`. In that Worker's **Settings → Builds**, connect `53N470R/STRR`, select production branch `main`, and use:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run verify` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | Repository root |
+| Node version | `24` (`.node-version`) |
+
+`wrangler.json` bundles the existing availability checker and uploads `dist` as static assets. The Worker runs first only for `/api/project-status`; the static asset service handles the remaining pages, headers, redirects, and real 404 responses. `.assetsignore` prevents the server entry point and Pages routing configuration from being served as public files. Existing Cloudflare domain routes and zone redirects remain managed in the dashboard.
+
+For a manual deployment from an updated checkout, run `npm ci`, `npm run verify`, `npx wrangler login`, then `npx wrangler deploy`. Wrangler deploys to the existing Worker `strr`; do not use `wrangler pages deploy` for this Worker.
+
+## Optional Cloudflare Pages deployment
 
 Connect this GitHub repo in Cloudflare (Workers & Pages → Create → Pages → Connect to Git), then use:
 

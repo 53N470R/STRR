@@ -7,3 +7,10 @@ dist
 *.pem
 *.key
 audit/*.zip
+audit/**/node_modules/
+audit/font-tools/
+audit/npm-cache/
+audit/performance/baseline-dist/
+audit/critical-performance/baseline-dist/
+audit/critical-performance/before-source/
+audit/critical-performance/mapped-dist/

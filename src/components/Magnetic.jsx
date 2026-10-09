@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 
 // Pulls its child a few pixels toward the pointer, then springs back.
 export default function Magnetic({ children, strength = 0.3 }) {

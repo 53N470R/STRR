@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 
@@ -17,11 +18,16 @@ test('primary labels meet normal-text contrast in both themes', () => {
   }
 })
 
-test('build has all pages, a real 404, external theme bootstrap, and security contact', () => {
+test('build has all pages, a real 404, only hash-authorized theme code, and security contact', () => {
   for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html', 'theme.js', '_headers', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'og-image.png']) assert.ok(existsSync('dist/' + file), `Missing dist/${file}`)
   for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html']) {
     const html = read('dist/' + file)
-    assert.ok(!/<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i.test(html), `${file}: inline executable script violates CSP`)
+    for (const [, code] of html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)) {
+      assert.equal(file, 'index.html')
+      assert.equal(code, read('dist/theme.js').replace(/\r\n/g, '\n').trim())
+      const hash = createHash('sha256').update(code).digest('base64')
+      assert.ok(read('dist/_headers').includes(`'sha256-${hash}'`), `${file}: inline executable script violates CSP`)
+    }
     for (const [, url] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
       if (/^(?:https?:|mailto:)/.test(url)) continue
       const local = url.split('#')[0]
@@ -29,6 +35,14 @@ test('build has all pages, a real 404, external theme bootstrap, and security co
       assert.ok(existsSync(target) || existsSync(target + '.html'), `${file}: broken local resource ${url}`)
     }
   }
+})
+
+test('critical theme selection requires no blocking request and remains protected by an exact CSP hash', () => {
+  const html = read('dist/index.html')
+  assert.ok(!/<script[^>]*src="\.\/theme\.js"/.test(html))
+  const code = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+  assert.equal(code, read('dist/theme.js').replace(/\r\n/g, '\n').trim())
+  assert.ok(read('dist/_headers').includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`))
 })
 
 test('CSS font and image references exist in the deployment', () => {

@@ -32,7 +32,8 @@ function useActiveSection() {
 }
 
 function ThemeToggle() {
-  const [theme, setTheme] = useState(() => typeof document === 'undefined' ? 'light' : document.documentElement.dataset.theme || 'light')
+  const [theme, setTheme] = useState('light')
+  useEffect(() => { setTheme(document.documentElement.dataset.theme || 'light') }, [])
   const dark = theme === 'dark'
   function toggle() {
     const next = dark ? 'light' : 'dark'

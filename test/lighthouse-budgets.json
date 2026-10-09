@@ -1,0 +1,13 @@
+[
+  {
+    "path": "/",
+    "timings": [
+      { "metric": "largest-contentful-paint", "budget": 4200 },
+      { "metric": "total-blocking-time", "budget": 150 }
+    ],
+    "resourceSizes": [
+      { "resourceType": "script", "budget": 300 },
+      { "resourceType": "font", "budget": 125 }
+    ]
+  }
+]

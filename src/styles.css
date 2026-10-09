@@ -159,6 +159,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 :root { --stack-top: #46413b; --stack-left: #2d2a26; --stack-right: #1b1916; }
 :root[data-theme='dark'], .footer { --stack-top: #5c5751; --stack-left: #3b3732; --stack-right: #26231f; }
 .brand-mark .cw { animation: strr-ripple 3.6s cubic-bezier(.37,0,.63,1) infinite; }
+.brand-mark[data-animation-running='false'] .cw { animation-play-state: paused; }
 @keyframes strr-ripple {
   0%, 30%, 100% { transform: translateY(0); filter: brightness(1); }
   9% { transform: translateY(-2.6px); filter: brightness(1.2); }
@@ -217,6 +218,17 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .hero-title em { font-style: italic; color: var(--primary); padding-right: .04em; }
 .line-mask { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .line { display: block; transform-origin: 0 100%; will-change: transform; }
+/* The original entrance sequence, on the compositor before the JS bundle arrives. */
+.hero-head .badge { animation: hero-badge-in .6s cubic-bezier(.16,1,.3,1) both; }
+.hero-title .line { animation: hero-line-in 1s cubic-bezier(.16,1,.3,1) .1s both; }
+.hero-title .line-mask:nth-child(2) .line { animation-delay: .22s; }
+.hero-head-side { animation: hero-side-in .8s cubic-bezier(.16,1,.3,1) .45s both; }
+@keyframes hero-badge-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes hero-line-in { from { transform: translateY(110%) rotate(3deg); } to { transform: none; } }
+@keyframes hero-side-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-head .badge, .hero-title .line, .hero-head-side { animation: none; }
+}
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .magnetic { display: inline-flex; }
 

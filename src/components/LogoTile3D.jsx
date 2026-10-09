@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 
 // The LetItSync app icon, unchanged, but built from stacked layers so it can
 // move in 3D: the tile at the back (with a few layers behind it for thickness),
@@ -41,6 +42,7 @@ export default function LogoTile3D({ size = 72, label }) {
     }
     const resume = () => {
       cancelAnimationFrame(raf)
+      if (ref.current) ref.current.style.animationPlayState = visible && !document.hidden ? 'running' : 'paused'
       raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0
     }
     const io = new IntersectionObserver(([e]) => {
@@ -49,7 +51,7 @@ export default function LogoTile3D({ size = 72, label }) {
     })
     io.observe(waveRef.current)
     document.addEventListener('visibilitychange', resume)
-    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', resume) }
+    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', resume); if (ref.current) ref.current.style.animationPlayState = '' }
   }, [reduce])
   const px = useMotionValue(0)
   const py = useMotionValue(0)

@@ -2,6 +2,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Group, Vector3, BufferGeometry, BufferAttribute,
   Points, PointsMaterial, LineSegments, LineBasicMaterial, CanvasTexture, AdditiveBlending,
 } from 'three'
+import { createSceneResize } from '../sceneScheduling.js'
 
 // Background for the team section: a slow 3D network. Three coral hubs (one per
 // teammate) sit among many small nodes; sparks travel along the links between
@@ -33,7 +34,8 @@ function dotTexture() {
 
 export function createTeamScene(canvas, { reducedMotion = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.debug.checkShaderErrors = !import.meta.env.PROD
+  const resizeBuffer = createSceneResize(renderer)
   renderer.setClearColor(0x000000, 0)
   const scene = new Scene()
   const camera = new PerspectiveCamera(50, 1, 0.1, 100)
@@ -203,12 +205,12 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
+    if (!resizeBuffer(w, h, Math.min(window.devicePixelRatio || 1, 2))) return false
     camera.aspect = w / h
     // Keep the network's width filling the section on any screen shape.
     camera.position.z = w / h < 1 ? 26 : 16
     camera.updateProjectionMatrix()
+    return true
   }
 
   let raf = 0, running = false, visible = false, last = performance.now(), lastT = 0
@@ -230,7 +232,7 @@ export function createTeamScene(canvas, { reducedMotion = false } = {}) {
   }
   function pause() { running = false; cancelAnimationFrame(raf) }
 
-  const ro = new ResizeObserver(() => { resize(); if (!running) renderOnce() })
+  const ro = new ResizeObserver(() => { if (resize() && !running) renderOnce() })
   ro.observe(canvas)
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : pause() })
   io.observe(canvas)

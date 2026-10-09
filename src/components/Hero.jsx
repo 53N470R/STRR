@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionTemplate, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 import { ArrowDown, Pause, Play } from '@phosphor-icons/react'
 import { LETITSYNC_URL } from '../data.js'
 import Magnetic from './Magnetic.jsx'
@@ -31,6 +32,7 @@ export default function Hero() {
   const reduce = useReducedMotion()
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
+  const stageSizeRef = useRef({ width: 0, height: 0 })
   const slotRef = useRef(null)
   const canvasRef = useRef(null)
   const apiRef = useRef(null)
@@ -80,6 +82,7 @@ export default function Hero() {
       const s = stageRef.current?.getBoundingClientRect()
       const c = slotRef.current?.getBoundingClientRect()
       if (!s || !c) return
+      stageSizeRef.current = { width: s.width, height: s.height }
       setRect({ t: c.top - s.top, r: s.right - c.right, b: s.bottom - c.bottom, l: c.left - s.left })
     }
     measure()
@@ -91,8 +94,8 @@ export default function Hero() {
 
   // Keep the scene centred in whatever part of the stage is showing.
   function refocus(v) {
-    const s = stageRef.current?.getBoundingClientRect()
-    if (!s || !apiRef.current) return
+    const s = stageSizeRef.current
+    if (!s.width || !s.height || !apiRef.current) return
     const nx = ((rect.l + (s.width - rect.r)) / 2 / s.width) * 2 - 1
     const ny = -(((rect.t + (s.height - rect.b)) / 2 / s.height) * 2 - 1)
     apiRef.current.setFocus(nx * (1 - v), ny * (1 - v))
@@ -104,13 +107,15 @@ export default function Hero() {
     setReady(false)
     setFailed(false)
     setPaused(false)
-    if (reduce) return
+    if (reduce || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let disposed = false, contextLost = false
+    const controller = new AbortController()
     let observer
     const canvas = canvasRef.current
     const onContextLost = () => {
       if (disposed) return
       contextLost = true
+      controller.abort()
       observer?.disconnect()
       apiRef.current?.dispose()
       apiRef.current = null
@@ -118,9 +123,9 @@ export default function Hero() {
       setFailed(true)
     }
     canvas.addEventListener('webglcontextlost', onContextLost)
-    import('./buildScene.js').then(async ({ createBuildScene }) => {
+    import('./heroScene.js').then(async ({ createHeroScene }) => {
       if (disposed || !canvasRef.current) return
-      const api = await createBuildScene(canvasRef.current)
+      const api = await createHeroScene(canvasRef.current, { signal: controller.signal, onContextLost })
       if (disposed || contextLost) { api.dispose(); return }
       apiRef.current = api
       api.setColors(readColors())
@@ -137,6 +142,7 @@ export default function Hero() {
     })
     return () => {
       disposed = true
+      controller.abort()
       canvas.removeEventListener('webglcontextlost', onContextLost)
       observer?.disconnect()
       apiRef.current?.dispose()
@@ -172,6 +178,7 @@ export default function Hero() {
           transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
         >
           <motion.canvas
+            key={reduce ? 'reduced' : 'animated'}
             ref={canvasRef}
             aria-hidden="true"
             initial={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
@@ -183,38 +190,29 @@ export default function Hero() {
         <div className="wrap hero-layout">
           <motion.div className="hero-head" style={staticMode ? { opacity: 1, y: 0 } : { opacity: copyOpacity, y: copyY }} inert={!staticMode && !copyVisible} aria-hidden={!staticMode && !copyVisible}>
             <div className="hero-head-main">
-              <motion.a
+              <a
                 className="badge"
                 href={LETITSYNC_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}
-                initial={reduce ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE }}
               >
                 <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {status === 'online' ? 'LetItSync is live' : `LetItSync · ${statusText(status)}`}
-              </motion.a>
+              </a>
               <h1 id="hero-title" className="display-xl hero-title" aria-label={TITLE.join(' ')}>
                 {TITLE.map((line, i) => (
                   <span className="line-mask" key={line} aria-hidden="true">
-                    <motion.span
+                    <span
                       className="line"
-                      initial={reduce ? false : { y: '110%', rotate: 3 }}
-                      animate={{ y: '0%', rotate: 0 }}
-                      transition={{ duration: 1, ease: EASE, delay: 0.1 + i * 0.12 }}
                     >
                       {i === 1 ? <><em>Subdomain</em> out.</> : line}
-                    </motion.span>
+                    </span>
                   </span>
                 ))}
               </h1>
             </div>
-            <motion.div
+            <div
               className="hero-head-side"
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: EASE, delay: 0.45 }}
             >
               <p className="lede">STRR is a small team that builds apps and prototypes. Each one ships to its own address on strr.tech.</p>
               <div className="hero-actions">
@@ -224,7 +222,7 @@ export default function Hero() {
                   </a>
                 </Magnetic>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
 
           <div className="hero-slot" ref={slotRef}>

@@ -1,15 +1,19 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import './fonts.css'
 import 'lenis/dist/lenis.css'
 import './styles.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
+const app = (
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <App />
     </MotionConfig>
-  </StrictMode>,
+  </StrictMode>
 )
+const root = document.getElementById('root')
+// Attach behavior to the prerendered page; development's empty root still mounts normally.
+if (root.hasChildNodes()) hydrateRoot(root, app)
+else createRoot(root).render(app)

@@ -1,0 +1,21 @@
+[
+  "src\\components\\buildScene.js",
+  "src\\components\\Footer.jsx",
+  "src\\components\\Hero.jsx",
+  "src\\components\\heroScene.js",
+  "src\\components\\heroScene.worker.js",
+  "src\\components\\LogoTile3D.jsx",
+  "src\\components\\Magnetic.jsx",
+  "src\\components\\Manifesto.jsx",
+  "src\\components\\Nav.jsx",
+  "src\\components\\NextProject.jsx",
+  "src\\components\\Projects.jsx",
+  "src\\components\\SyncDemo.jsx",
+  "src\\components\\Team.jsx",
+  "src\\components\\teamScene.js",
+  "src\\entry-server.jsx",
+  "src\\main.jsx",
+  "src\\sceneScheduling.js",
+  "src\\styles.css",
+  "src\\useReducedMotion.js"
+]

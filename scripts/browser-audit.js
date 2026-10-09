@@ -1,5 +1,6 @@
 // Local preview fixture only. This file is never included in dist.
 (() => {
+  const prerenderedMain = document.querySelector('#main')
   const metrics = { lcpMs: null, cls: 0, longTasks: 0, maxInteractionMs: null, shifts: [] }
   try {
     new PerformanceObserver(list => { for (const item of list.getEntries()) metrics.lcpMs = item.startTime }).observe({ type: 'largest-contentful-paint', buffered: true })
@@ -16,6 +17,9 @@
     if (busy) return
     busy = true
     try {
+      metrics.prerenderedDOMReused = !!prerenderedMain && prerenderedMain === document.querySelector('#main')
+      metrics.heroStatic = document.querySelector('.hero-pin')?.classList.contains('is-static')
+      metrics.sceneResources = performance.getEntriesByType('resource').filter(entry => /(?:heroScene|buildScene|sceneScheduling)/.test(entry.name)).map(entry => entry.name.split('/').at(-1))
       const report = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })
       result.textContent = JSON.stringify({ timestamp: Date.now(), violations: report.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) })), incomplete: report.incomplete.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), passes: report.passes.length, metrics })
     } catch (error) { result.textContent = JSON.stringify({ error: String(error) }) }
@@ -26,4 +30,6 @@
   document.addEventListener('click', schedule)
   document.addEventListener('keyup', schedule)
   window.addEventListener('scroll', schedule, { passive: true })
+  const hero = document.querySelector('.hero-pin')
+  if (hero) new MutationObserver(schedule).observe(hero, { attributes: true, attributeFilter: ['class'] })
 })()

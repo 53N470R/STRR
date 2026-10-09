@@ -1,10 +1,12 @@
 {
   "name": "strr-tech",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "Home page for STRR and the projects that live on *.strr.tech",
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",

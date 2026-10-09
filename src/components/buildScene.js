@@ -2,8 +2,9 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Fog, Color, Group, Object3D, Vector2, Vector3, Euler, Quaternion,
   BoxGeometry, PlaneGeometry, SphereGeometry, InstancedMesh, Mesh, MeshStandardMaterial, MeshBasicMaterial,
   HemisphereLight, DirectionalLight, CanvasTexture, SRGBColorSpace, DoubleSide,
-  BufferGeometry, Line, LineBasicMaterial, QuadraticBezierCurve3, Sprite, SpriteMaterial,
+  BufferGeometry, Line, LineBasicMaterial, QuadraticBezierCurve3, Sprite, SpriteMaterial, DynamicDrawUsage,
 } from 'three'
+import { yieldForScene, disposeScene, createSceneResize } from '../sceneScheduling.js'
 
 // "Code in, subdomain out": real LetItSync code and loose modules at the start,
 // built into a three-layer app, shipped to its subdomain, then synced across phones.
@@ -11,6 +12,11 @@ import {
 
 const MONO = '"JetBrains Mono Variable", ui-monospace, Menlo, monospace'
 const SANS = '"Inter Variable", system-ui, sans-serif'
+const textureCanvas = (width, height) => {
+  const canvas = globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(width, height)
+  canvas.width = width; canvas.height = height
+  return canvas
+}
 
 // Real lines from LetItSync (public/app.js and server.js), lightly trimmed.
 const SNIPPETS = [
@@ -45,17 +51,17 @@ function paintLine(ctx, text, x, y) {
     while ((m = re.exec(text))) for (let i = m.index; i < m.index + m[0].length; i++) marks[i] = col
   }
   let cx = x
+  const advance = ctx.measureText('M').width
   for (let i = 0; i < text.length; i++) {
     ctx.fillStyle = marks[i]
     ctx.fillText(text[i], cx, y)
-    cx += ctx.measureText(text[i]).width
+    cx += advance
   }
 }
 
 function codeTexture([file, lines]) {
   const W = 1024, H = 600
-  const c = document.createElement('canvas')
-  c.width = W; c.height = H
+  const c = textureCanvas(W, H)
   const ctx = c.getContext('2d')
   roundRect(ctx, 4, 4, W - 8, H - 8, 34)
   ctx.fillStyle = 'rgba(31, 30, 27, 0.94)'
@@ -81,7 +87,7 @@ function codeTexture([file, lines]) {
 }
 
 function labelTexture(text, { bg = 'rgba(37, 35, 32, 0.92)', fg = '#faf9f5', accent = null, size = 44 } = {}) {
-  const c = document.createElement('canvas')
+  const c = textureCanvas(1, 1)
   const ctx = c.getContext('2d')
   ctx.font = `500 ${size}px ${MONO}`
   const w = Math.ceil(ctx.measureText(text).width) + 72 + (accent ? 44 : 0)
@@ -109,12 +115,24 @@ const ramp = (v, a, b) => clamp01((v - a) / (b - a))
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
-export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
-  try { await document.fonts.load(`30px ${MONO}`) } catch {}
+export async function createBuildScene(canvas, { reducedMotion = false, signal, viewport } = {}) {
+  try { await (globalThis.document?.fonts || globalThis.fonts).load(`30px ${MONO}`) } catch {}
+  await yieldForScene(signal)
 
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  // Shader-log queries synchronously wait on the GPU; retain them in development.
+  renderer.debug.checkShaderErrors = !import.meta.env.PROD
+  const resizeBuffer = createSceneResize(renderer)
   const scene = new Scene()
+  let initialized = false
+  let released = false
+  const release = () => {
+    if (released) return
+    released = true
+    disposeScene(renderer, scene)
+  }
+  signal?.addEventListener('abort', release, { once: true })
+  try {
   scene.fog = new Fog(0x000000, 14, 30)
   const camera = new PerspectiveCamera(34, 1, 0.1, 80)
 
@@ -147,15 +165,19 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     target.push(new Vector3((col - (COLS - 1) / 2) * GAP, LAYER_Y[L], (row - (ROWS - 1) / 2) * GAP))
     const a = rand() * Math.PI * 2, r = 2.2 + rand() * 5.2
     chaos.push(new Vector3(Math.cos(a) * r * 1.25, -1.6 + rand() * 5, Math.sin(a) * r * 0.7 - 1))
-    rot0.push(new Euler(rand() * 6, rand() * 6, rand() * 6))
+    rot0.push(new Quaternion().setFromEuler(new Euler(rand() * 6, rand() * 6, rand() * 6)))
     delay.push(L * 0.14 + rand() * 0.22)
     base.push(LAYER_COL[L].clone().offsetHSL(0, 0, (rand() - 0.5) * 0.06))
     bob.push(rand() * Math.PI * 2)
     boxes.setColorAt(i, base[i])
   }
+  boxes.instanceMatrix.setUsage(DynamicDrawUsage)
+  boxes.instanceColor.setUsage(DynamicDrawUsage)
+  await yieldForScene(signal)
 
   // ---- code panels ----
-  const panels = SNIPPETS.map((s, i) => {
+  const panels = []
+  for (const [i, s] of SNIPPETS.entries()) {
     const mat = new MeshBasicMaterial({ map: codeTexture(s), transparent: true, side: DoubleSide, toneMapped: false, depthWrite: false })
     const m = new Mesh(new PlaneGeometry(3.3, 1.93), mat)
     const ang = -0.9 + (i / (SNIPPETS.length - 1)) * 1.8
@@ -163,8 +185,9 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     m.userData.rotY = -ang * 0.55
     m.renderOrder = 10
     world.add(m)
-    return m
-  })
+    panels.push(m)
+    await yieldForScene(signal)
+  }
 
   // ---- layer labels (visible once built) ----
   const layerNames = ['server', 'logic', 'interface']
@@ -198,12 +221,17 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
   ]
   const SCREEN_IDLE = '#2e2b27'
   const SCREEN_LIT = '#a97662' // the coral flash at 70% brightness
+  const screenIdle = new Color(SCREEN_IDLE), screenLit = new Color(SCREEN_LIT)
   const bodyMat = new MeshStandardMaterial({ color: '#141413', roughness: 0.35, metalness: 0.3 })
+  const bodyGeo = new BoxGeometry(0.62, 1.2, 0.08)
+  const screenGeo = new PlaneGeometry(0.52, 1.06)
+  const pulseGeo = new SphereGeometry(0.06, 16, 12)
+  const pulseMat = new MeshBasicMaterial({ color: '#ffd2bf', toneMapped: false })
   for (let d = 0; d < DEV; d++) {
     const spot = DEVICE_SPOTS[d]
     const g = new Group()
-    const body = new Mesh(new BoxGeometry(0.62, 1.2, 0.08), bodyMat)
-    const screen = new Mesh(new PlaneGeometry(0.52, 1.06), new MeshBasicMaterial({ color: SCREEN_IDLE, toneMapped: false }))
+    const body = new Mesh(bodyGeo, bodyMat)
+    const screen = new Mesh(screenGeo, new MeshBasicMaterial({ color: SCREEN_IDLE, toneMapped: false }))
     screen.position.z = 0.045
     // The glow stays inside the screen: only the screen itself lights up.
     g.add(body, screen)
@@ -223,11 +251,12 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     const line = new Line(lg, new LineBasicMaterial({ color: '#cc785c', transparent: true, opacity: 0.75 }))
     world.add(line)
     links.push({ line, curve })
-    const p = new Mesh(new SphereGeometry(0.06, 16, 12), new MeshBasicMaterial({ color: '#ffd2bf', toneMapped: false }))
+    const p = new Mesh(pulseGeo, pulseMat)
     p.visible = false
     world.add(p)
     pulses.push(p)
   }
+  await yieldForScene(signal)
   const pulseState = Array.from({ length: DEV }, () => ({ u: 0, dur: 0.9 + Math.random() * 1.1, wait: Math.random() * 2 }))
 
   // ---- interaction ----
@@ -239,6 +268,7 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
 
   const dummy = new Object3D()
   const q0 = new Quaternion(), q1 = new Quaternion(), tmp = new Vector3(), tmpC = new Color()
+  const spinAxis = new Vector3(0.3, 1, 0.2).normalize()
 
   // Frame-rate independent smoothing: moves `cur` toward `to` at `rate` per second.
   const damp = (cur, to, rate, dt) => cur + (to - cur) * (1 - Math.exp(-rate * dt))
@@ -292,8 +322,8 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
 
       tmp.y += heat[i] * 0.22
       dummy.position.copy(tmp)
-      q0.setFromEuler(rot0[i])
-      if (!reducedMotion) q0.multiply(q1.setFromAxisAngle(tmp.set(0.3, 1, 0.2).normalize(), t * 0.4 * drift))
+      q0.copy(rot0[i])
+      if (!reducedMotion) q0.multiply(q1.setFromAxisAngle(spinAxis, t * 0.4 * drift))
       q1.identity()
       dummy.quaternion.copy(q0).slerp(q1, k)
       dummy.scale.setScalar(Math.max(0.001, easeOut(clamp01((intro - 0.2 - bob[i] * 0.16) / 0.9))))
@@ -331,7 +361,7 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
       // Every phone turns its screen toward the camera, so each one is seen lighting up.
       g.lookAt(camera.position)
       ud.flash = damp(ud.flash, 0, 4, dt)
-      ud.screen.material.color.set(SCREEN_IDLE).lerp(tmpC.set(SCREEN_LIT), Math.min(1, ud.flash))
+      ud.screen.material.color.copy(screenIdle).lerp(screenLit, Math.min(1, ud.flash))
     })
 
     links.forEach(({ line }, d) => {
@@ -359,14 +389,13 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
         return
       }
       pm.visible = true
-      pm.position.copy(links[d].curve.getPoint(s.u))
+      links[d].curve.getPoint(s.u, pm.position)
     })
   }
 
   function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
+    const w = viewport?.width ?? canvas.clientWidth, h = viewport?.height ?? canvas.clientHeight
+    if (!resizeBuffer(w, h, Math.min(viewport?.pixelRatio ?? window.devicePixelRatio ?? 1, 2))) return false
     camera.aspect = w / h
     camera.fov = w / h < 0.8 ? 58 : w / h < 1.3 ? 44 : 34
     camera.updateProjectionMatrix()
@@ -374,6 +403,7 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     const narrow = w / h < 0.8
     world.scale.setScalar(narrow ? 0.8 : 1)
     world.position.y = narrow ? 1.1 : 0
+    return true
   }
 
   function setColors({ bg }) {
@@ -403,9 +433,8 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
     if (!running) { prog.cur = prog.target; renderOnce() }
   }
 
-  let raf = 0, running = false, visible = true, userPaused = false, last = performance.now()
+  let raf = 0, running = false, visible = viewport?.visible ?? true, userPaused = false, last = performance.now()
   let lastT = reducedMotion ? 10 : 0
-  const start = performance.now()
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
@@ -416,35 +445,42 @@ export async function createBuildScene(canvas, { reducedMotion = false } = {}) {
   }
   function renderOnce() { update(lastT, 1 / 30); renderer.render(scene, camera) }
   function play() {
-    if (running || reducedMotion || userPaused || !visible || document.hidden) return
+    if (running || reducedMotion || userPaused || !visible || globalThis.document?.hidden) return
     running = true
     last = performance.now()
     raf = requestAnimationFrame(frame)
   }
   function pause() { running = false; cancelAnimationFrame(raf) }
 
-  const ro = new ResizeObserver(() => { resize(); if (!running) renderOnce() })
-  ro.observe(canvas)
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : pause() })
-  io.observe(canvas)
-  const onVis = () => (document.hidden ? pause() : play())
-  document.addEventListener('visibilitychange', onVis)
-
+  // Compile the same shaders asynchronously instead of blocking the first frame.
   resize()
+  await renderer.compileAsync(scene, camera)
+  await yieldForScene(signal)
+  const start = performance.now()
+  const ro = viewport ? null : new ResizeObserver(() => { if (resize() && !running) renderOnce() })
+  ro?.observe(canvas)
+  const io = viewport ? null : new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : pause() })
+  io?.observe(canvas)
+  const onVis = () => (document.hidden ? pause() : play())
+  if (!viewport) document.addEventListener('visibilitychange', onVis)
+
   renderOnce()
   play()
 
+  initialized = true
   return {
     setColors, setPointer, setFocus, setProgress,
+    setViewport(next) { if (viewport) { Object.assign(viewport, next); if (resize() && !running) renderOnce() } },
+    setVisible(value) { visible = value; visible ? play() : pause() },
     setPaused(p) { userPaused = p; p ? pause() : play() },
     dispose() {
-      pause(); ro.disconnect(); io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
-      scene.traverse((o) => {
-        o.geometry?.dispose()
-        if (o.material) { o.material.map?.dispose(); o.material.dispose() }
-      })
-      renderer.dispose()
+      pause(); ro?.disconnect(); io?.disconnect()
+      if (!viewport) document.removeEventListener('visibilitychange', onVis)
+      release()
     },
+  }
+  } finally {
+    signal?.removeEventListener('abort', release)
+    if (!initialized) release()
   }
 }

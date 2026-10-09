@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
+import { motion, useInView } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 import { reveal3d } from './motionPresets.js'
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'

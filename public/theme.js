@@ -1,5 +1,5 @@
 // Picks light or dark before the page paints, so there is no flash.
-// Kept in its own file (not inline) so the site can forbid inline scripts.
+// The homepage build embeds this exact source with a SHA-256 CSP authorization.
 (function () {
   var t = null
   try { t = localStorage.getItem('strr-theme') } catch (e) {}

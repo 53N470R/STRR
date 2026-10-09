@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 
 const TEXT =
   'Founded on 22 September 2026, STRR is an independent technology venture building practical digital products. We pick a problem we actually have, build the smallest thing that fixes it, and put it online at its own address. If people keep using it, it gets more of our time.'

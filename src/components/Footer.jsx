@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
+import { motion, useInView } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 import Brand from './Brand.jsx'
 import { CONTACT_EMAIL, LETITSYNC_URL } from '../data.js'
 

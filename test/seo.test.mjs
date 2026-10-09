@@ -4,6 +4,18 @@ import { readFileSync } from 'node:fs'
 
 const read = path => readFileSync(path, 'utf8')
 
+test('the prerendered synchronization example supplies the same initial offsets it displays', () => {
+  const html = read('dist/index.html')
+  const figure = html.match(/<figure class="sd"[^>]*>[\s\S]*?<\/figure>/)?.[0]
+  const seed = figure?.match(/data-sync-drifts="([^"]+)"/)?.[1]
+  assert.ok(seed, 'Initial offsets must survive hydration without replacing the page')
+  const offsets = seed.split(',').map(Number)
+  assert.equal(offsets.length, 3)
+  assert.ok(offsets.every(value => Number.isFinite(value) && Math.abs(value) >= 5 && Math.abs(value) <= 950 && value % 5 === 0))
+  const displayed = [...figure.matchAll(/class="mono sd-ms">([+-]?\d+) ms</g)].map(match => Number(match[1]))
+  assert.deepEqual(displayed, offsets)
+})
+
 test('initial HTML includes the original main content and crawlable links', () => {
   const html = read('dist/index.html')
   for (const text of ['id="hero-title"', 'id="about"', 'id="projects"', 'id="team"', 'Rooms with short codes', 'Jayesh', 'Manas', 'Kushal', 'href="/privacy"', 'href="/terms"']) assert.ok(html.includes(text), `Not prerendered: ${text}`)
@@ -39,7 +51,9 @@ test('structured data describes existing organization, website and project witho
   assert.equal(scripts.length, 1)
   const graph = JSON.parse(scripts[0][1])
   assert.equal(graph['@context'], 'https://schema.org')
-  assert.deepEqual(graph['@graph'].map(item => item['@type']), ['Organization', 'WebSite', 'WebApplication'])
-  assert.equal(graph['@graph'][2].url, 'https://letitsync.strr.tech')
+  assert.deepEqual(graph['@graph'].map(item => item['@type']), ['Organization', 'WebSite', 'WebPage', 'WebApplication'])
+  assert.equal(graph['@graph'][3].url, 'https://letitsync.strr.tech')
+  const ids = new Set(graph['@graph'].map(item => item['@id']))
+  for (const reference of [graph['@graph'][2].isPartOf, ...graph['@graph'][2].about]) assert.ok(ids.has(reference['@id']), 'Structured data reference must resolve')
   assert.ok(!/aggregateRating|review|offers/.test(scripts[0][1]))
 })

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 import { EnvelopeSimple, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
 import { MAIL_DOMAIN, team } from '../data.js'
 import { EASE, reveal3d } from './motionPresets.js'

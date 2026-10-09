@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { letitsync as p } from '../data.js'
 import SyncDemo from './SyncDemo.jsx'

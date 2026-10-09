@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useInView, useReducedMotion } from 'motion/react'
+import { animate, motion, useInView } from 'motion/react'
+import { useReducedMotion } from '../useReducedMotion.js'
 
 // The same track on three devices, drifting apart, then pulled onto one playhead.
 
@@ -11,6 +12,13 @@ const PX_PER_MS = 0.12
 // A random drift between 5 and 950 ms either way, always ending in 0 or 5.
 const randomDrift = () => (Math.random() < 0.5 ? -1 : 1) * 5 * (1 + Math.floor(Math.random() * 190))
 const newDrifts = () => DEVICES.map(randomDrift)
+function initialDrifts() {
+  // Adopt the server's random example instead of generating different hydration markup.
+  const seed = typeof document === 'undefined' ? null : document.querySelector('.sd')?.dataset.syncDrifts
+  const values = seed?.split(',').map(Number)
+  if (values?.length === DEVICES.length && values.every(v => Number.isFinite(v) && Math.abs(v) >= 5 && Math.abs(v) <= 950 && v % 5 === 0)) return values
+  return newDrifts()
+}
 const PERIOD = 240 // px, one repeat of the waveform
 const BAR = 4
 
@@ -56,7 +64,7 @@ export default function SyncDemo() {
   // The waveforms only scroll while the demo is on screen.
   const visible = useInView(ref)
   const [synced, setSynced] = useState(false)
-  const [drifts, setDrifts] = useState(newDrifts)
+  const [drifts, setDrifts] = useState(initialDrifts)
 
   // New random offsets every time the devices are let loose.
   function toggle() {
@@ -82,7 +90,7 @@ export default function SyncDemo() {
   }, [reduce, visible])
 
   return (
-    <figure className="sd" ref={ref}>
+    <figure className="sd" ref={ref} data-sync-drifts={drifts.join(',')}>
       <div className="sd-rows">
         <div className="sd-playhead" aria-hidden="true" />
         {DEVICES.map((name, i) => (

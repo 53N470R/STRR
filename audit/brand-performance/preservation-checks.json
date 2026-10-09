@@ -1,0 +1,73 @@
+{
+  "visibleMarkupIdentical": true,
+  "compiledStylesIdenticalExceptFontURLs": true,
+  "unchanged": [
+    {
+      "path": "public/_worker.js",
+      "same": true
+    },
+    {
+      "path": "public/_headers",
+      "same": true
+    },
+    {
+      "path": "public/_redirects",
+      "same": true
+    },
+    {
+      "path": "src/styles.css",
+      "same": true
+    },
+    {
+      "path": "src/fonts.css",
+      "same": true
+    },
+    {
+      "path": "src/components/buildScene.js",
+      "same": true
+    },
+    {
+      "path": "src/components/heroScene.worker.js",
+      "same": true
+    },
+    {
+      "path": "src/components/heroScene.js",
+      "same": true
+    },
+    {
+      "path": "src/components/teamScene.js",
+      "same": true
+    },
+    {
+      "path": "src/components/Nav.jsx",
+      "same": true
+    },
+    {
+      "path": "src/data.js",
+      "same": true
+    },
+    {
+      "path": "privacy.html",
+      "same": true
+    },
+    {
+      "path": "terms.html",
+      "same": true
+    }
+  ],
+  "fonts": [
+    {
+      "path": "inter-latin-400-600.woff2",
+      "same": true
+    },
+    {
+      "path": "jetbrains-mono-latin-400-500.woff2",
+      "same": true
+    },
+    {
+      "path": "newsreader-latin-400-opsz.woff2",
+      "same": true
+    }
+  ],
+  "workerConfigMatchesVerifiedGitHubBlob": true
+}

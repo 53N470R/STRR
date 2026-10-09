@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useInView } from 'motion/react'
+import { motion, useInView } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
+import { startWaveform, WAVE_PERIOD as PERIOD } from './waveformAnimation.js'
 
 // The same track on three devices, drifting apart, then pulled onto one playhead.
 
@@ -19,7 +20,6 @@ function initialDrifts() {
   if (values?.length === DEVICES.length && values.every(v => Number.isFinite(v) && Math.abs(v) >= 5 && Math.abs(v) <= 950 && v % 5 === 0)) return values
   return newDrifts()
 }
-const PERIOD = 240 // px, one repeat of the waveform
 const BAR = 4
 
 const bars = (() => {
@@ -82,11 +82,7 @@ export default function SyncDemo() {
 
   useEffect(() => {
     if (reduce || !visible) return
-    const controls = animate(0, -PERIOD, {
-      duration: 3.2, ease: 'linear', repeat: Infinity,
-      onUpdate: (v) => groups.current.forEach((g) => g?.setAttribute('transform', `translate(${v} 0)`)),
-    })
-    return () => controls.stop()
+    return startWaveform(groups)
   }, [reduce, visible])
 
   return (

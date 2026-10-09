@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-09",
+  "browser": "Codex in-app Chromium",
+  "responsiveLayoutMatchesBaseline": [320, 375, 768, 1024, 1440],
+  "comparison": "Same computed fonts, font sizes, line heights and section dimensions. At 320px, matched online-status fixtures remove an unrelated status-label wrapping difference.",
+  "normalHeroCanvasRenders": true,
+  "heroPauseChangesPressedStateAndLabel": true,
+  "lightAndDarkThemesWork": true,
+  "darkThemePersistsAfterReload": true,
+  "mobileMenuOpensWithFocusInside": true,
+  "escapeClosesMenuAndRestoresFocus": true,
+  "deferredWaveformsMoveTogether": true,
+  "syncAndDriftControlsWork": true,
+  "normalPageConsoleErrors": [],
+  "axeViolationsInCheckedViews": [],
+  "axeLimit": "Contrast checks during a scrolling scene transition were incomplete; settled initial light/dark pages, mobile menu and reduced/failure fixtures had no incomplete checks.",
+  "noJavaScript": { "scriptCount": 0, "mainContentAndAboutDateVisible": true, "projectLinksPresent": true, "stylesAndFontsPresent": true },
+  "reducedMotion": { "heroStatic": true, "sceneResources": [], "axeViolations": [], "limit": "Existing JavaScript matchMedia fixture; not an operating-system CSS preference simulation." },
+  "failedSceneLoad": { "heroStatic": true, "mainContentRemains": true, "axeViolations": [] },
+  "workerRuntime": { "applicationVersion": "1.0.5", "inlineStylePresent": true, "stylesheetCount": 1, "originalFontFamily": true },
+  "limits": ["No physical devices or Safari/Firefox available", "Manual DOM/computed-layout comparison, not pixel-identical capture of nondeterministic animated WebGL frames", "Interaction timings from the audit fixture are not field INP"]
+}

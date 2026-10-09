@@ -1,7 +1,7 @@
 {
   "name": "strr-tech",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Home page for STRR and the projects that live on *.strr.tech",
   "type": "module",
   "engines": {

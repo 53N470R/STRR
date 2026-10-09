@@ -55,6 +55,23 @@ test('CSS font and image references exist in the deployment', () => {
   }
 })
 
+test('homepage styling paints without a stylesheet round trip and authorizes only its exact CSS', () => {
+  const html = read('dist/index.html')
+  const head = html.split('</head>')[0]
+  const css = head.match(/<style id="strr-styles">([\s\S]*?)<\/style>/)?.[1]
+  assert.ok(css, 'The homepage must contain its original compiled styles before paint')
+  assert.ok(!/rel="stylesheet"/.test(head), 'Do not fetch the same homepage styles again')
+  const hash = createHash('sha256').update(css).digest('base64')
+  assert.ok(read('dist/_headers').includes(`style-src 'self' 'sha256-${hash}'`))
+  assert.ok(!/style-src [^;]*'unsafe-inline'/.test(read('dist/_headers')))
+  for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    if (/^(?:data:|https?:|#)/.test(url)) continue
+    assert.ok(url.startsWith('/assets/'), `Inline CSS must resolve assets from the page: ${url}`)
+    assert.ok(existsSync(resolve('dist', url.slice(1))), `Missing inline CSS resource: ${url}`)
+  }
+  assert.ok(head.indexOf('as="font"') < head.indexOf('<script type="module"'), 'Discover critical fonts before the application bundle')
+})
+
 test('deployment enforces script, framing, and transport policies', () => {
   const headers = read('dist/_headers')
   for (const value of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'none'", 'Strict-Transport-Security: max-age=31536000', 'X-Content-Type-Options: nosniff']) assert.ok(headers.includes(value), `Missing ${value}`)

@@ -57,3 +57,28 @@ test('structured data describes existing organization, website and project witho
   for (const reference of [graph['@graph'][2].isPartOf, ...graph['@graph'][2].about]) assert.ok(ids.has(reference['@id']), 'Structured data reference must resolve')
   assert.ok(!/aggregateRating|review|offers/.test(scripts[0][1]))
 })
+
+test('brand identity and product attribution agree across the title, social metadata and entity graph', () => {
+  const html = read('dist/index.html')
+  const title = html.match(/<title>([^<]+)<\/title>/)[1]
+  assert.match(title, /STRR.*[Ss]oftware/)
+  for (const key of ['og:title', 'twitter:title']) {
+    const meta = html.match(new RegExp(`<meta[^>]+(?:property|name)="${key}"[^>]+content="([^"]+)"`))
+    assert.equal(meta?.[1], title, `${key} must use the same brand title`)
+  }
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+  const website = graph.find(node => node['@type'] === 'WebSite')
+  const page = graph.find(node => node['@type'] === 'WebPage')
+  const organization = graph.find(node => node['@type'] === 'Organization')
+  const app = graph.find(node => node['@type'] === 'WebApplication')
+  assert.equal(website.name, 'STRR')
+  assert.ok([website.alternateName].flat().includes('STRR.tech'))
+  assert.ok([website.alternateName].flat().includes('strr.tech'))
+  assert.equal(page.name, title)
+  assert.equal(page.publisher['@id'], organization['@id'])
+  assert.equal(app.creator['@id'], organization['@id'])
+  assert.equal(page.mainEntity['@id'], organization['@id'])
+  assert.match(organization.description, /independent/i)
+  assert.ok(!organization.legalName && !organization.address && !organization.taxID && !organization.sameAs)
+  assert.match(html, /href="https:\/\/letitsync\.strr\.tech"/)
+})

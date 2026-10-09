@@ -1,0 +1,190 @@
+{
+  "before": {
+    "scriptEvaluationMs": 207.8760000000022,
+    "scriptParseCompileMs": 2.24,
+    "serverResponseMs": 2,
+    "renderBlockingRequests": [
+      {
+        "url": "http://127.0.0.1:4185/assets/main-CmLZb3YK.css",
+        "totalBytes": 8312,
+        "wastedMs": 151
+      }
+    ],
+    "lcp": [
+      {
+        "type": "table",
+        "headings": [
+          {
+            "key": "label",
+            "valueType": "text",
+            "label": "Subpart"
+          },
+          {
+            "key": "duration",
+            "valueType": "ms",
+            "label": "Duration"
+          }
+        ],
+        "items": [
+          {
+            "subpart": "timeToFirstByte",
+            "label": "Time to first byte",
+            "duration": 3.472
+          },
+          {
+            "subpart": "elementRenderDelay",
+            "label": "Element render delay",
+            "duration": 117.703
+          }
+        ]
+      },
+      {
+        "type": "node",
+        "lhId": "page-0-SPAN",
+        "path": "1,HTML,1,BODY,0,DIV,1,HEADER,0,DIV,0,A,1,SPAN",
+        "selector": "header.nav > div.wrap > a.brand > span.brand-name",
+        "boundingRect": {
+          "top": 23,
+          "bottom": 41,
+          "left": 66,
+          "right": 112,
+          "width": 46,
+          "height": 18
+        },
+        "snippet": "<span class=\"brand-name\" translate=\"no\">",
+        "nodeLabel": "STRR"
+      }
+    ],
+    "longTasks": [
+      {
+        "url": "http://127.0.0.1:4185/assets/main-JYCY5Nm0.js",
+        "duration": 82,
+        "startTime": 2702.7813
+      },
+      {
+        "url": "http://127.0.0.1:4185/",
+        "duration": 64,
+        "startTime": 801.39065
+      },
+      {
+        "url": "Unattributable",
+        "duration": 50,
+        "startTime": 751.39065
+      }
+    ],
+    "mainThreadFrames": {
+      "count": 194,
+      "p95Ms": 0.172,
+      "maxMs": 2.816
+    },
+    "workerThreads": [
+      "CompositorTileWorker1",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "DedicatedWorker thread",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker"
+    ]
+  },
+  "after": {
+    "scriptEvaluationMs": 217.31600000000142,
+    "scriptParseCompileMs": 2.268,
+    "serverResponseMs": 3,
+    "renderBlockingRequests": [],
+    "lcp": [
+      {
+        "type": "table",
+        "headings": [
+          {
+            "key": "label",
+            "valueType": "text",
+            "label": "Subpart"
+          },
+          {
+            "key": "duration",
+            "valueType": "ms",
+            "label": "Duration"
+          }
+        ],
+        "items": [
+          {
+            "subpart": "timeToFirstByte",
+            "label": "Time to first byte",
+            "duration": 4.425
+          },
+          {
+            "subpart": "elementRenderDelay",
+            "label": "Element render delay",
+            "duration": 121.585
+          }
+        ]
+      },
+      {
+        "type": "node",
+        "lhId": "page-0-SPAN",
+        "path": "1,HTML,1,BODY,0,DIV,1,HEADER,0,DIV,0,A,1,SPAN",
+        "selector": "header.nav > div.wrap > a.brand > span.brand-name",
+        "boundingRect": {
+          "top": 23,
+          "bottom": 41,
+          "left": 66,
+          "right": 112,
+          "width": 46,
+          "height": 18
+        },
+        "snippet": "<span class=\"brand-name\" translate=\"no\">",
+        "nodeLabel": "STRR"
+      }
+    ],
+    "longTasks": [
+      {
+        "url": "http://127.0.0.1:4187/assets/main-R_kV6L4N.js",
+        "duration": 91,
+        "startTime": 2551.9961000000003
+      },
+      {
+        "url": "http://127.0.0.1:4187/",
+        "duration": 70,
+        "startTime": 811.99805
+      }
+    ],
+    "mainThreadFrames": {
+      "count": 189,
+      "p95Ms": 0.155,
+      "maxMs": 3.352
+    },
+    "workerThreads": [
+      "CompositorTileWorker1",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "DedicatedWorker thread",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker",
+      "ThreadPoolForegroundWorker"
+    ]
+  }
+}

@@ -14,3 +14,11 @@ audit/performance/baseline-dist/
 audit/critical-performance/baseline-dist/
 audit/critical-performance/before-source/
 audit/critical-performance/mapped-dist/
+audit/brand-performance/baseline-dist/
+audit/brand-performance/before-source/
+audit/brand-performance/before-*.json
+audit/brand-performance/after-*.json
+audit/brand-performance/probe-*.json
+audit/brand-performance/worker-dry-run/
+audit/brand-performance/worker-state/
+audit/brand-performance/wrangler*.log

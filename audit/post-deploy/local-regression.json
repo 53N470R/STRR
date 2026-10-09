@@ -1,0 +1,32 @@
+{
+  "mobile": {
+    "runs": 1,
+    "purpose": "Local Wrangler regression smoke; not a production after-deployment measurement",
+    "scores": {
+      "performance": 94,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "fcp": 1969.6356,
+    "lcp": 2823.4534,
+    "tbt": 44,
+    "cls": 0,
+    "consoleErrors": []
+  },
+  "desktop": {
+    "runs": 1,
+    "purpose": "Local Wrangler regression smoke; not a production after-deployment measurement",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "fcp": 452.794375,
+    "lcp": 632.35325,
+    "tbt": 0,
+    "cls": 0,
+    "consoleErrors": []
+  }
+}

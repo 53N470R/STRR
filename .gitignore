@@ -22,3 +22,12 @@ audit/brand-performance/probe-*.json
 audit/brand-performance/worker-dry-run/
 audit/brand-performance/worker-state/
 audit/brand-performance/wrangler*.log
+audit/post-deploy/before-source/
+audit/post-deploy/worker-state/
+audit/post-deploy/worker-dry-run/
+audit/post-deploy/wrangler*.log
+audit/post-deploy/production-*.json
+audit/post-deploy/local-patched-*.json
+audit/post-deploy/live-home.html
+audit/post-deploy/live-checks.json
+audit/post-deploy/after-assets.json

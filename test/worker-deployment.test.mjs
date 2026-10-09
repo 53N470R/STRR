@@ -10,7 +10,7 @@ test('Workers deployment serves built content and routes availability checks to 
   assert.ok(existsSync(config.main))
   assert.equal(config.assets.directory, './dist')
   assert.equal(config.assets.binding, 'ASSETS')
-  assert.deepEqual(config.assets.run_worker_first, ['/api/project-status'])
+  assert.deepEqual(config.assets.run_worker_first, ['/api/project-status', '/', '/privacy', '/terms'])
   assert.equal(config.assets.html_handling, 'drop-trailing-slash')
   assert.equal(config.assets.not_found_handling, '404-page')
   const ignored = readFileSync('dist/.assetsignore', 'utf8').split(/\r?\n/)

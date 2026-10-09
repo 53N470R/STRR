@@ -19,6 +19,6 @@ No Search Console account data is connected to this audit. Live HTML checks conf
 
 ## Cloudflare follow-up scoped to strr.tech
 
-- The October 9 check found `http://strr.tech/` serving 200. Manually enable **SSL/TLS → Edge Certificates → Always Use HTTPS**, then confirm HTTP redirects to the HTTPS apex, and HTTPS www redirects once to the apex. Do not alter LetItSync or other application routes.
+- The October 9 check found `http://strr.tech/` serving 200. Use the [apex-only Redirect Rule](../post-deploy/RESULTS.md#manual-cloudflare-actions) so other subdomains are unaffected. Confirm HTTP redirects directly to the HTTPS apex, retaining path and query; www already redirects directly to the apex. Zone-wide Always Use HTTPS is outside this task's scope.
 - The supplied PageSpeed report showed Cloudflare's injected analytics beacon blocked by CSP. In **Web Analytics → strr.tech → Manage site**, disable automatic setup/injection, then retest the deployed site. Keep the strict CSP. If analytics is intentionally required, treat a privacy/CSP change as a separate decision. [Cloudflare setup documentation](https://developers.cloudflare.com/web-analytics/get-started/).
 - After the approved deployment, confirm homepage `application-version` is `1.0.5`, inspect actual CSP/cache/compression headers, and run new mobile/desktop PageSpeed and GTmetrix tests. Archived public reports measure an older build. Keep the previous deployment available for rollback.

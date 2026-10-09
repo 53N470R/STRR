@@ -1,0 +1,25 @@
+{
+  "prerenderedBodyTextMatches": true,
+  "randomSyncOffsetsNormalized": true,
+  "internalAnchorsResolve": true,
+  "metadataMatches": true,
+  "metadataKeys": [
+    "description",
+    "og:site_name",
+    "og:title",
+    "og:description",
+    "og:url",
+    "og:image",
+    "og:image:alt",
+    "twitter:card",
+    "twitter:title",
+    "twitter:description",
+    "twitter:image",
+    "twitter:image:alt"
+  ],
+  "entityReferencesResolve": true,
+  "sameAsAdded": false,
+  "publicPageTitlesUnique": true,
+  "googleIndexState": "Unavailable without Search Console",
+  "previewIndexing": "Host-specific noindex rules present; actual account preview hostname not known"
+}

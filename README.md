@@ -13,7 +13,7 @@ The production site uses the Worker named `strr`. In that Worker's **Settings �
 | Root directory | Repository root |
 | Node version | `24` (`.node-version`) |
 
-`wrangler.json` bundles the existing availability checker and uploads `dist` as static assets. The Worker runs first only for `/api/project-status`; the static asset service handles the remaining pages, headers, redirects, and real 404 responses. `.assetsignore` prevents the server entry point and Pages routing configuration from being served as public files. Existing Cloudflare domain routes and zone redirects remain managed in the dashboard.
+`wrangler.json` bundles the existing availability checker and uploads `dist` as static assets. The Worker runs first for `/api/project-status` and the three canonical HTML pages (`/`, `/privacy`, `/terms`). HTML receives a fresh CSP nonce so Cloudflare Bot Fight Mode can authorize its injected scripts without weakening the existing policy. These HTML responses use `private, no-store` and count toward Worker request quotas; underlying assets remain cached by the asset service. Hashed JS/CSS/fonts, redirects and real 404 responses retain direct static serving. `.assetsignore` prevents the server entry point and Pages routing configuration from being served as public files. Existing Cloudflare domain routes and zone redirects remain managed in the dashboard.
 
 For a manual deployment from an updated checkout, run `npm ci`, `npm run verify`, `npx wrangler login`, then `npx wrangler deploy`. Wrangler deploys to the existing Worker `strr`; do not use `wrangler pages deploy` for this Worker.
 
@@ -72,7 +72,7 @@ npm run dev
 
 Settings that live in the Cloudflare dashboard, not in this repo:
 
-- SSL/TLS → Edge Certificates → turn on **Always Use HTTPS** (and HSTS there if you want it for all subdomains).
+- For HTTPS redirection confined to the portfolio, create the apex-only redirect in the [post-deployment audit](audit/post-deploy/RESULTS.md). Zone-wide **Always Use HTTPS** also affects other subdomains, so it is outside this change's scope. Keep the existing HSTS header without `includeSubDomains`.
 - The October 9 public HTTP check returned `200` for `http://strr.tech/`, so HTTPS redirection still needs enabling. `https://www.strr.tech/` already redirects once to the apex. Verify both again after the authorized release.
 - DNS → review DMARC reports and verify SPF/DKIM for legitimate senders before moving from `p=none` to `p=quarantine`, then `p=reject`. Enforcement reduces domain spoofing; it does not prevent every kind of impersonation.
 

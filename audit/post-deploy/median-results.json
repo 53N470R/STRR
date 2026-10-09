@@ -1,0 +1,395 @@
+{
+  "environment": "Chrome 151.0.7922.175; Lighthouse 13.5.0; SwiftShader; same simulated mobile and desktop presets as local v1.0.5; HTTPS production over real network; cold browser, previously warmed CDN",
+  "mobile": {
+    "runs": [
+      {
+        "performance": 97,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 1947.057,
+        "lcp": 2334.114,
+        "tbt": 45,
+        "cls": 0.00006936382602989496,
+        "speedIndex": 2180.6752380033604,
+        "observedTTFB": 59,
+        "bytes": 302287,
+        "requests": 11,
+        "scriptEvaluation": 285.0560000000021,
+        "parseCompile": 2.5280000000000005
+      },
+      {
+        "performance": 96,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 1969.556,
+        "lcp": 2379.112,
+        "tbt": 48,
+        "cls": 0.00006936382602989496,
+        "speedIndex": 2496.904599995369,
+        "observedTTFB": 330,
+        "bytes": 302269,
+        "requests": 11,
+        "scriptEvaluation": 268.7120000000017,
+        "parseCompile": 2.276
+      },
+      {
+        "performance": 93,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 2289.494,
+        "lcp": 2889.494,
+        "tbt": 45,
+        "cls": 0.00006936382602989496,
+        "speedIndex": 2386.194500000125,
+        "observedTTFB": 194,
+        "bytes": 301541,
+        "requests": 11,
+        "scriptEvaluation": 253.8400000000021,
+        "parseCompile": 3.556
+      }
+    ],
+    "medians": {
+      "performance": 96,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "seo": 100,
+      "fcp": 1969.556,
+      "lcp": 2379.112,
+      "tbt": 45,
+      "cls": 0.00006936382602989496,
+      "speedIndex": 2386.194500000125,
+      "observedTTFB": 194,
+      "bytes": 302269,
+      "requests": 11,
+      "scriptEvaluation": 268.7120000000017,
+      "parseCompile": 2.5280000000000005
+    },
+    "localBaseline": {
+      "performance": 94,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp": 2071.848875,
+      "lcp": 2791.4186499999996,
+      "tbt": 38,
+      "cls": 0,
+      "speedIndex": 2071.848875,
+      "bytes": 304435,
+      "requests": 10
+    },
+    "sameLighthouseSettings": true,
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "lcp": {
+      "type": "list",
+      "items": [
+        {
+          "type": "table",
+          "headings": [
+            {
+              "key": "label",
+              "valueType": "text",
+              "label": "Subpart"
+            },
+            {
+              "key": "duration",
+              "valueType": "ms",
+              "label": "Duration"
+            }
+          ],
+          "items": [
+            {
+              "subpart": "timeToFirstByte",
+              "label": "Time to first byte",
+              "duration": 366.209
+            },
+            {
+              "subpart": "elementRenderDelay",
+              "label": "Element render delay",
+              "duration": 371.505
+            }
+          ]
+        },
+        {
+          "type": "node",
+          "lhId": "page-0-A",
+          "path": "1,HTML,1,BODY,0,DIV,2,MAIN,0,SECTION,1,DIV,1,DIV,0,DIV,0,DIV,0,A",
+          "selector": "div.wrap > div.hero-head > div.hero-head-main > a.badge",
+          "boundingRect": {
+            "top": 97,
+            "bottom": 127,
+            "left": 16,
+            "right": 152,
+            "width": 135,
+            "height": 30
+          },
+          "snippet": "<a class=\"badge\" href=\"https://letitsync.strr.tech\" target=\"_blank\" rel=\"noopener noreferrer\">",
+          "nodeLabel": "LetItSync is live"
+        }
+      ]
+    },
+    "longTasks": [
+      {
+        "url": "https://strr.tech/assets/main-R_kV6L4N.js",
+        "duration": 98,
+        "startTime": 3579.112
+      },
+      {
+        "url": "https://strr.tech/",
+        "duration": 96,
+        "startTime": 1205.556
+      }
+    ],
+    "renderBlocking": [],
+    "failures": [
+      {
+        "id": "first-contentful-paint",
+        "score": 0.85,
+        "title": "First Contentful Paint"
+      },
+      {
+        "id": "largest-contentful-paint",
+        "score": 0.92,
+        "title": "Largest Contentful Paint"
+      },
+      {
+        "id": "speed-index",
+        "score": 0.98,
+        "title": "Speed Index"
+      },
+      {
+        "id": "max-potential-fid",
+        "score": 0.97,
+        "title": "Max Potential First Input Delay"
+      },
+      {
+        "id": "errors-in-console",
+        "score": 0,
+        "title": "Browser errors were logged to the console"
+      },
+      {
+        "id": "interactive",
+        "score": 0.91,
+        "title": "Time to Interactive"
+      },
+      {
+        "id": "mainthread-work-breakdown",
+        "score": 0,
+        "title": "Minimize main-thread work"
+      },
+      {
+        "id": "unused-javascript",
+        "score": 0.5,
+        "title": "Reduce unused JavaScript"
+      },
+      {
+        "id": "inspector-issues",
+        "score": 0,
+        "title": "Issues were logged in the `Issues` panel in Chrome Devtools"
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "score": 0,
+        "title": "Network dependency tree"
+      }
+    ]
+  },
+  "desktop": {
+    "runs": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 484.507,
+        "lcp": 484.507,
+        "tbt": 0,
+        "cls": 0.00017391817295128658,
+        "speedIndex": 1036.7751654126084,
+        "observedTTFB": 152,
+        "bytes": 302434,
+        "requests": 11,
+        "scriptEvaluation": 60.41800000000041,
+        "parseCompile": 0.538
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 475.255,
+        "lcp": 475.255,
+        "tbt": 0,
+        "cls": 0.00018385443741887137,
+        "speedIndex": 1035.7660056635987,
+        "observedTTFB": 157,
+        "bytes": 303221,
+        "requests": 11,
+        "scriptEvaluation": 62.558000000000405,
+        "parseCompile": 0.632
+      },
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 92,
+        "seo": 100,
+        "fcp": 624.0260000000001,
+        "lcp": 624.0260000000001,
+        "tbt": 0,
+        "cls": 0.00019130663576955996,
+        "speedIndex": 1192.2730335852038,
+        "observedTTFB": 143,
+        "bytes": 300587,
+        "requests": 11,
+        "scriptEvaluation": 60.765000000000214,
+        "parseCompile": 0.6110000000000001
+      }
+    ],
+    "medians": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "seo": 100,
+      "fcp": 484.507,
+      "lcp": 484.507,
+      "tbt": 0,
+      "cls": 0.00018385443741887137,
+      "speedIndex": 1036.7751654126084,
+      "observedTTFB": 152,
+      "bytes": 302434,
+      "requests": 11,
+      "scriptEvaluation": 60.765000000000214,
+      "parseCompile": 0.6110000000000001
+    },
+    "localBaseline": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "fcp": 433.51087499999994,
+      "lcp": 626.8469499999999,
+      "tbt": 0,
+      "cls": 0,
+      "speedIndex": 666.6039697519373,
+      "bytes": 304435,
+      "requests": 10
+    },
+    "sameLighthouseSettings": true,
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "lcp": {
+      "type": "list",
+      "items": [
+        {
+          "type": "table",
+          "headings": [
+            {
+              "key": "label",
+              "valueType": "text",
+              "label": "Subpart"
+            },
+            {
+              "key": "duration",
+              "valueType": "ms",
+              "label": "Duration"
+            }
+          ],
+          "items": [
+            {
+              "subpart": "timeToFirstByte",
+              "label": "Time to first byte",
+              "duration": 318.846
+            },
+            {
+              "subpart": "elementRenderDelay",
+              "label": "Element render delay",
+              "duration": 228.647
+            }
+          ]
+        },
+        {
+          "type": "node",
+          "lhId": "page-0-SPAN",
+          "path": "1,HTML,1,BODY,0,DIV,2,MAIN,0,SECTION,1,DIV,1,DIV,0,DIV,0,DIV,1,H1,1,SPAN,0,SPAN",
+          "selector": "div.hero-head-main > h1#hero-title > span.line-mask > span.line",
+          "boundingRect": {
+            "top": 239,
+            "bottom": 326,
+            "left": 68,
+            "right": 662,
+            "width": 594,
+            "height": 87
+          },
+          "snippet": "<span class=\"line\">",
+          "nodeLabel": "Subdomain out."
+        }
+      ]
+    },
+    "longTasks": [],
+    "renderBlocking": [],
+    "failures": [
+      {
+        "id": "speed-index",
+        "score": 0.96,
+        "title": "Speed Index"
+      },
+      {
+        "id": "errors-in-console",
+        "score": 0,
+        "title": "Browser errors were logged to the console"
+      },
+      {
+        "id": "unused-javascript",
+        "score": 0.5,
+        "title": "Reduce unused JavaScript"
+      },
+      {
+        "id": "inspector-issues",
+        "score": 0,
+        "title": "Issues were logged in the `Issues` panel in Chrome Devtools"
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "score": 0,
+        "title": "Network dependency tree"
+      }
+    ]
+  }
+}

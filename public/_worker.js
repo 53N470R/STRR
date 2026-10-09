@@ -1,9 +1,30 @@
 // Cloudflare Workers assets and Pages advanced mode share this entry point.
-// Only /api/project-status invokes this worker before static asset serving.
+// Only the status API and canonical HTML pages run before static asset serving.
 // The target is fixed: this endpoint cannot proxy user-supplied URLs or cookies.
 const TARGET = 'https://letitsync.strr.tech/'
 const TTL = 30_000
 const STATES = new Set(['online', 'offline', 'unknown'])
+const HTML_PATHS = new Set(['/', '/privacy', '/terms'])
+
+async function serveHTML(request, assets) {
+  // A 304 could reuse an earlier response's nonce. Always return fresh HTML headers.
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.delete('If-None-Match')
+  requestHeaders.delete('If-Modified-Since')
+  const response = await assets.fetch(new Request(request, { headers: requestHeaders }))
+  const policy = response.headers.get('Content-Security-Policy') || ''
+  if (response.status !== 200 || !/text\/html/i.test(response.headers.get('Content-Type') || '') || !/(^|;)\s*script-src\s/.test(policy)) return response
+
+  // Cloudflare copies a response-header nonce onto Bot Fight Mode's injected scripts.
+  // Keep the existing hashes and same-origin policy; never enable unsafe-inline.
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
+  const headers = new Headers(response.headers)
+  headers.set('Content-Security-Policy', policy.replace(/(^|;)(\s*script-src\s+[^;]*)/, `$1$2 'nonce-${nonce}'`))
+  headers.set('Cache-Control', 'private, no-store')
+  headers.delete('ETag')
+  headers.delete('Last-Modified')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
 
 async function readHead(response) {
   const reader = response.body?.getReader()
@@ -97,7 +118,9 @@ export async function handleStatusRequest(request, service) {
 const service = createStatusService({ cache: typeof caches === 'undefined' ? undefined : caches.default })
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname === '/api/project-status') return handleStatusRequest(request, service)
+    const path = new URL(request.url).pathname
+    if (path === '/api/project-status') return handleStatusRequest(request, service)
+    if (HTML_PATHS.has(path) && ['GET', 'HEAD'].includes(request.method)) return serveHTML(request, env.ASSETS)
     return env.ASSETS.fetch(request)
   },
 }

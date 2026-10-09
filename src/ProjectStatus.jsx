@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { validateStatus } from './status.js'
+import { startStatusRequest } from './statusRequest.js'
 
 const StatusContext = createContext({ status: 'unknown', checkedAt: null })
 export const useProjectStatus = () => useContext(StatusContext)
@@ -7,22 +8,23 @@ export const useProjectStatus = () => useContext(StatusContext)
 export function ProjectStatusProvider({ children }) {
   const [value, setValue] = useState({ status: 'unknown', checkedAt: null })
   useEffect(() => {
-    let disposed = false, controller, interval, lastRequest = 0
+    let disposed = false, request, interval, lastRequest = 0
+    let initial = window.__strrStatusRequest
+    delete window.__strrStatusRequest
     async function check() {
-      if (document.hidden || controller || Date.now() - lastRequest < 15_000) return
+      if (document.hidden || request || Date.now() - lastRequest < 15_000) return
       lastRequest = Date.now()
       if (navigator.onLine === false) { setValue({ status: 'unknown', checkedAt: null }); return }
-      controller = new AbortController()
-      const active = controller
-      const timeout = setTimeout(() => active.abort(), 10_000)
+      const fresh = initial && Date.now() - initial.startedAt >= 0 && Date.now() - initial.startedAt < 15_000
+      if (initial && !fresh) initial.cancel()
+      const active = request = fresh ? initial : startStatusRequest()
+      initial = undefined
       try {
-        const response = await fetch('/api/project-status', { signal: active.signal, cache: 'no-store', credentials: 'omit', redirect: 'error' })
-        if (!response.ok) throw new Error('Check unavailable')
-        const next = validateStatus(await response.json())
+        const next = validateStatus(await active.result)
         if (!disposed) setValue(next)
       } catch {
         if (!disposed) setValue({ status: 'unknown', checkedAt: null })
-      } finally { clearTimeout(timeout); controller = undefined }
+      } finally { request = undefined }
     }
     function resume() {
       clearInterval(interval)
@@ -40,7 +42,8 @@ export function ProjectStatusProvider({ children }) {
     return () => {
       disposed = true
       clearInterval(interval)
-      controller?.abort()
+      request?.cancel()
+      initial?.cancel()
       document.removeEventListener('visibilitychange', resume)
       window.removeEventListener('focus', check)
       window.removeEventListener('online', resume)

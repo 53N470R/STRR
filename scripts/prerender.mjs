@@ -4,6 +4,7 @@ import { resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { letitsync } from '../src/data.js'
+import { statusBootstrapSource } from '../src/statusRequest.js'
 
 const project = process.cwd()
 const temporary = resolve(project, 'audit/.ssr')
@@ -20,6 +21,11 @@ try {
   const theme = (await readFile('dist/theme.js', 'utf8')).replace(/\r\n/g, '\n').trim()
   const themeHash = createHash('sha256').update(theme).digest('base64')
   html = html.replace('<script src="./theme.js"></script>', `<script>${theme}</script>`)
+  // Start the real status request while the app downloads, after font discovery.
+  // Hydration reuses this request; the prerendered unknown state remains truthful.
+  const statusBootstrap = statusBootstrapSource()
+  const statusHash = createHash('sha256').update(statusBootstrap).digest('base64')
+  html = html.replace('</body>', `<script id="strr-status-bootstrap">${statusBootstrap}</script>\n</body>`)
   // The complete homepage stylesheet is only ~7.5 KB gzip. Embedding its exact
   // compiled rules removes a measured render-blocking round trip without
   // approximating critical CSS or changing the design. Legal pages keep caching it.
@@ -33,7 +39,7 @@ try {
   html = html.replace(stylesheet[0], `<style id="strr-styles">${css}</style>`)
   const headers = await readFile('dist/_headers', 'utf8')
   await writeFile('dist/_headers', headers
-    .replace("script-src 'self';", `script-src 'self' 'sha256-${themeHash}';`)
+    .replace("script-src 'self';", `script-src 'self' 'sha256-${themeHash}' 'sha256-${statusHash}';`)
     .replace("style-src 'self';", `style-src 'self' 'sha256-${styleHash}';`))
   html = html.replace('<div id="root"></div>', `<div id="root">${render()}</div>`)
   const schema = {

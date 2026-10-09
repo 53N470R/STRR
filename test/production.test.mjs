@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
+import { statusBootstrapSource } from '../src/statusRequest.js'
 
 const read = (path) => readFileSync(path, 'utf8')
 const luminance = (hex) => {
@@ -18,13 +19,13 @@ test('primary labels meet normal-text contrast in both themes', () => {
   }
 })
 
-test('build has all pages, a real 404, only hash-authorized theme code, and security contact', () => {
+test('build has all pages, a real 404, only exact hash-authorized bootstrap code, and security contact', () => {
   for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html', 'theme.js', '_headers', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'og-image.png']) assert.ok(existsSync('dist/' + file), `Missing dist/${file}`)
   for (const file of ['index.html', 'privacy.html', 'terms.html', '404.html']) {
     const html = read('dist/' + file)
     for (const [, code] of html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)) {
       assert.equal(file, 'index.html')
-      assert.equal(code, read('dist/theme.js').replace(/\r\n/g, '\n').trim())
+      assert.ok([read('dist/theme.js').replace(/\r\n/g, '\n').trim(), statusBootstrapSource()].includes(code), `${file}: unexpected inline executable script`)
       const hash = createHash('sha256').update(code).digest('base64')
       assert.ok(read('dist/_headers').includes(`'sha256-${hash}'`), `${file}: inline executable script violates CSP`)
     }
@@ -35,6 +36,14 @@ test('build has all pages, a real 404, only hash-authorized theme code, and secu
       assert.ok(existsSync(target) || existsSync(target + '.html'), `${file}: broken local resource ${url}`)
     }
   }
+})
+
+test('availability starts before deferred hydration with one exact CSP-authorized bootstrap', () => {
+  const html = read('dist/index.html')
+  assert.equal((html.match(/id="strr-status-bootstrap"/g) || []).length, 1)
+  assert.equal(html.match(/<script id="strr-status-bootstrap">([\s\S]*?)<\/script>/)?.[1], statusBootstrapSource())
+  assert.ok(html.indexOf('id="strr-status-bootstrap"') > html.indexOf('as="font"'))
+  for (const page of ['privacy', 'terms', '404']) assert.ok(!read(`dist/${page}.html`).includes('strr-status-bootstrap'))
 })
 
 test('critical theme selection requires no blocking request and remains protected by an exact CSP hash', () => {

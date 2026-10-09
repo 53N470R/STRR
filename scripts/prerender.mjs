@@ -46,10 +46,13 @@ try {
     ],
   }
   const assets = await readdir('dist/assets')
-  const fonts = ['newsreader-latin-400-opsz-', 'inter-latin-400-600-'].map(prefix => assets.find(name => name.startsWith(prefix) && name.endsWith('.woff2')))
+  const fonts = ['inter-latin-400-600-', 'newsreader-latin-400-opsz-'].map(prefix => assets.find(name => name.startsWith(prefix) && name.endsWith('.woff2')))
   if (fonts.some(font => !font)) throw new Error('Critical font preload is missing')
   const preloads = fonts.map(font => `<link rel="preload" href="/assets/${font}" as="font" type="font/woff2" crossorigin fetchpriority="high">`).join('\n')
   html = html.replace('<script type="module"', preloads + '\n<script type="module"')
+  // Prerendered text can paint independently; don't let the app download compete
+  // at High priority with the two fonts required for its original typography.
+  html = html.replace('<script type="module"', '<script type="module" fetchpriority="low"')
   html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n</head>`)
   await writeFile('dist/index.html', html)
   console.log('Prerendered original STRR components; added structured data and critical font preloads.')

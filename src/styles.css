@@ -368,6 +368,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .next-skeleton i:nth-child(2) { width: 82%; animation-delay: .15s; }
 .next-skeleton i:nth-child(3) { width: 58%; animation-delay: .3s; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.next-card[data-animation-running="false"] :is(.next-ring, .next-core, .next-status i, .next-skeleton i) { animation-play-state: paused; }
 .next-note { color: var(--body); font-size: 15px; }
 
 /* team */

@@ -7,9 +7,8 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz'
 const LEN = 7
 
 // The next project's name isn't decided, so its address keeps scrambling.
-function useScramble(reduce, ref) {
+function useScramble(reduce, visible) {
   const [name, setName] = useState('•'.repeat(LEN))
-  const visible = useInView(ref)
   useEffect(() => {
     if (reduce || !visible) return
     let id
@@ -30,9 +29,17 @@ function useScramble(reduce, ref) {
 export default function NextProject() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const name = useScramble(reduce, ref)
+  const visible = useInView(ref)
+  const name = useScramble(reduce, visible)
+  useEffect(() => {
+    const card = ref.current
+    const resume = () => { card.dataset.animationRunning = String(visible && !document.hidden) }
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    return () => document.removeEventListener('visibilitychange', resume)
+  }, [visible])
   return (
-    <motion.article ref={ref} className="next-card" {...reveal3d} aria-label="Next project, coming soon">
+    <motion.article ref={ref} className="next-card" data-animation-running="false" {...reveal3d} aria-label="Next project, coming soon">
       <div className="next-icon" aria-hidden="true">
         <span className="next-ring" />
         <span className="next-core" />

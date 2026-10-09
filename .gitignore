@@ -10,6 +10,7 @@ audit/*.zip
 audit/**/node_modules/
 audit/font-tools/
 audit/npm-cache/
+/audit/final-optimization/
 audit/performance/baseline-dist/
 audit/critical-performance/baseline-dist/
 audit/critical-performance/before-source/

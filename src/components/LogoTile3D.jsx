@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 
 // The LetItSync app icon, unchanged, but built from stacked layers so it can
@@ -33,25 +34,26 @@ export default function LogoTile3D({ size = 72, label }) {
 
   // Keep the wave travelling, one full wavelength every 1.3 s, while on screen.
   useEffect(() => {
-    if (reduce || !waveRef.current) return
+    const wave = waveRef.current, element = ref.current
+    if (reduce || !wave) return
     let raf = 0, visible = false
     const start = performance.now()
     const tick = (now) => {
-      waveRef.current?.setAttribute('d', wavePath(((now - start) / 1300) * Math.PI * 2))
+      wave.setAttribute('d', wavePath(((now - start) / 1300) * Math.PI * 2))
       raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0
     }
     const resume = () => {
       cancelAnimationFrame(raf)
-      if (ref.current) ref.current.style.animationPlayState = visible && !document.hidden ? 'running' : 'paused'
+      if (element) element.style.animationPlayState = visible && !document.hidden ? 'running' : 'paused'
       raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0
     }
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
       resume()
     })
-    io.observe(waveRef.current)
+    io.observe(wave)
     document.addEventListener('visibilitychange', resume)
-    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', resume); if (ref.current) ref.current.style.animationPlayState = '' }
+    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', resume); if (element) element.style.animationPlayState = '' }
   }, [reduce])
   const px = useMotionValue(0)
   const py = useMotionValue(0)

@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { useScroll, useTransform } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 
 const TEXT =

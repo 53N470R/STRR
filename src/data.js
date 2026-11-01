@@ -31,3 +31,15 @@ export const letitsync = {
     ['Installs like an app', 'Add it to a phone home screen, or install it from Chrome or Edge.'],
   ],
 }
+
+export const cioAtlas = {
+  name: 'CIO Atlas',
+  host: 'cio.strr.tech',
+  url: 'https://cio.strr.tech',
+  blurb: 'Investment intelligence across institutional capital, strategic sectors and global markets.',
+  lenses: [
+    { id: 'capital', label: 'Capital', title: 'Institutional capital', description: 'Follow capital across family offices, sovereign wealth, private equity and venture capital.', nodes: ['Family offices', 'Sovereign wealth', 'Private equity', 'Venture capital'] },
+    { id: 'sectors', label: 'Sectors', title: 'Strategic sectors', description: 'Explore energy, infrastructure, real estate and the technology shaping global investment.', nodes: ['Energy', 'Infrastructure', 'Real estate', 'AI & technology'] },
+    { id: 'markets', label: 'Markets', title: 'Global markets', description: 'Connect macroeconomic developments with commodities, currencies and public markets.', nodes: ['Global macro', 'Commodities', 'Foreign exchange', 'Public markets'] },
+  ],
+}

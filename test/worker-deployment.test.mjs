@@ -7,6 +7,7 @@ test('Workers deployment serves built content and routes availability checks to 
   const config = JSON.parse(readFileSync('wrangler.json', 'utf8'))
   assert.equal(config.name, 'strr')
   assert.equal(config.main, 'public/_worker.js')
+  assert.equal(config.version_metadata.binding, 'CF_VERSION_METADATA')
   assert.ok(existsSync(config.main))
   assert.equal(config.assets.directory, './dist')
   assert.equal(config.assets.binding, 'ASSETS')

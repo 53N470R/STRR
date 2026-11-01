@@ -14,6 +14,21 @@ const headers = {
   'X-Robots-Tag': 'noindex',
 }
 
+test('HTML exposes only a valid runtime Worker version and retains its security policy', async () => {
+  const id = '9088a807-44fe-42ab-b09e-78275b1cc00b'
+  for (const path of ['/', '/privacy', '/terms']) {
+    for (const value of [id, undefined, 'a'.repeat(36), '<invalid>']) {
+      const response = await worker.fetch(new Request('https://strr.tech' + path), {
+        ASSETS: { fetch: () => new Response(html, { headers }) }, CF_VERSION_METADATA: { id: value },
+      })
+      assert.equal(response.headers.get('X-STRR-Worker-Version'), value === id ? id : null)
+      assert.match(response.headers.get('Content-Security-Policy'), /'nonce-/)
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store')
+      assert.equal(await response.text(), html)
+    }
+  }
+})
+
 test('HTML receives fresh 128-bit CSP nonces without changing its body or existing security policy', async () => {
   const nonces = new Set()
   for (const path of ['/', '/privacy', '/terms', '/']) {

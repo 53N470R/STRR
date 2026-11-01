@@ -5,9 +5,11 @@ import { pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { letitsync } from '../src/data.js'
 import { statusBootstrapSource } from '../src/statusRequest.js'
+import { releaseIdentity, writeReleaseIdentity } from './release-identity.mjs'
 
 const project = process.cwd()
 const temporary = resolve(project, 'audit/.ssr')
+const identity = await releaseIdentity()
 if (!temporary.startsWith(project + sep)) throw new Error('Unsafe temporary build path')
 try {
   await build({
@@ -52,14 +54,17 @@ try {
     ],
   }
   const assets = await readdir('dist/assets')
-  const fonts = ['inter-latin-400-600-', 'newsreader-latin-400-opsz-'].map(prefix => assets.find(name => name.startsWith(prefix) && name.endsWith('.woff2')))
+  // Prerendered project details also request the monospace font on initial layout.
+  // Discover all three used fonts here instead of chaining that request off CSS.
+  const fonts = ['inter-latin-400-600-', 'newsreader-latin-400-opsz-', 'jetbrains-mono-latin-400-500-'].map(prefix => assets.find(name => name.startsWith(prefix) && name.endsWith('.woff2')))
   if (fonts.some(font => !font)) throw new Error('Critical font preload is missing')
   const preloads = fonts.map(font => `<link rel="preload" href="/assets/${font}" as="font" type="font/woff2" crossorigin fetchpriority="high">`).join('\n')
   html = html.replace('<script type="module"', preloads + '\n<script type="module"')
   // Prerendered text can paint independently; don't let the app download compete
-  // at High priority with the two fonts required for its original typography.
+  // at High priority with the fonts required for its original typography.
   html = html.replace('<script type="module"', '<script type="module" fetchpriority="low"')
   html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n</head>`)
   await writeFile('dist/index.html', html)
+  await writeReleaseIdentity(identity)
   console.log('Prerendered original STRR components; added structured data and critical font preloads.')
 } finally { await rm(temporary, { recursive: true, force: true }) }

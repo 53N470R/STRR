@@ -54,7 +54,7 @@ test('hero worker preserves scene commands, dimensions, pause and visibility; di
     assert.deepEqual(worker.messages.at(-1).message, { type: 'setViewport', args: [{ width: 600, height: 480, pixelRatio: 1.75 }] })
     f.observers[1].callback([{ isIntersecting: false }])
     assert.deepEqual(worker.messages.at(-1).message, { type: 'setVisible', args: [false] })
-    document.hidden = true; f.observers[1].callback([{ isIntersecting: true }]); f.listeners.get('visibilitychange')()
+    globalThis.document.hidden = true; f.observers[1].callback([{ isIntersecting: true }]); f.listeners.get('visibilitychange')()
     assert.deepEqual(worker.messages.at(-1).message, { type: 'setVisible', args: [false] })
     api.dispose(); api.dispose()
     assert.ok(worker.terminated && f.observers.every(o => o.disconnected))

@@ -1,0 +1,30 @@
+@property --next-project-mix {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 100%;
+}
+.next-card {
+  --next-bg: color-mix(in srgb, var(--surface-card), var(--cio-bg) var(--next-project-mix));
+  --next-text: color-mix(in srgb, var(--ink), var(--cio-text) var(--next-project-mix));
+  --next-muted: color-mix(in srgb, var(--body), var(--cio-muted) var(--next-project-mix));
+  --next-accent: color-mix(in srgb, var(--primary), var(--cio-accent) var(--next-project-mix));
+  --next-border: color-mix(in srgb, var(--muted-soft), var(--cio-border) var(--next-project-mix));
+  --next-panel: color-mix(in srgb, var(--canvas), var(--cio-panel) var(--next-project-mix));
+  background: var(--next-bg);
+  border-color: var(--next-border);
+  animation: next-project-palette 1.2s ease-in-out infinite alternate paused;
+}
+.next-card[data-animation-running='true'] { animation-play-state: running; }
+.next-card h3, .next-host span { color: var(--next-text); }
+.next-host, .next-note, .next-status { color: var(--next-muted); }
+.next-status { background: var(--next-panel); }
+.next-ring { border-color: var(--next-accent); }
+.next-core, .next-status i { background: var(--next-accent); }
+.next-skeleton i { background-image: linear-gradient(90deg, var(--next-border), var(--next-panel), var(--next-border)); }
+@keyframes next-project-palette {
+  from { --next-project-mix: 100%; }
+  to { --next-project-mix: 0%; }
+}
+.next-card[data-reduced='true'] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .next-card { animation: none; } }
+@media print { .next-card { animation: none; } }

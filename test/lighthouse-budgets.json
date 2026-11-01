@@ -2,8 +2,9 @@
   {
     "path": "/",
     "timings": [
-      { "metric": "largest-contentful-paint", "budget": 4200 },
-      { "metric": "total-blocking-time", "budget": 150 }
+      { "metric": "largest-contentful-paint", "budget": 2500 },
+      { "metric": "total-blocking-time", "budget": 100 },
+      { "metric": "cumulative-layout-shift", "budget": 0.1 }
     ],
     "resourceSizes": [
       { "resourceType": "script", "budget": 300 },

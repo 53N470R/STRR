@@ -32,7 +32,7 @@ for (const line of (await readFile(resolve(root, '_headers'), 'utf8')).split(/\r
     rules.at(-1).headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim()
   }
 }
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json; charset=utf-8' }
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1')

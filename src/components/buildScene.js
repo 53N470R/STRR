@@ -11,7 +11,6 @@ import { yieldForScene, disposeScene, createSceneResize } from '../sceneScheduli
 // Driven by setProgress(0..1) from the page scroll.
 
 const MONO = '"JetBrains Mono Variable", ui-monospace, Menlo, monospace'
-const SANS = '"Inter Variable", system-ui, sans-serif'
 const textureCanvas = (width, height) => {
   const canvas = globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(width, height)
   canvas.width = width; canvas.height = height

@@ -4,12 +4,29 @@ import { createHash } from 'node:crypto'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { statusBootstrapSource } from '../src/statusRequest.js'
+import { runInNewContext } from 'node:vm'
 
 const read = (path) => readFileSync(path, 'utf8')
 const luminance = (hex) => {
   const values = hex.replace('#', '').match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722
 }
+
+test('early bootstrap provides compact fallback for the main module, without reacting to analytics errors', () => {
+  const dataset = {}, listeners = new Map()
+  runInNewContext(read('public/theme.js'), {
+    localStorage: { getItem: () => null }, matchMedia: () => ({ matches: false }),
+    document: { documentElement: { dataset }, addEventListener(name, listener, capture) {
+      assert.equal(capture, true)
+      listeners.set(name, listener)
+    } },
+  })
+  assert.equal(dataset.enhancement, 'pending')
+  listeners.get('error')({ target: { tagName: 'SCRIPT', src: 'https://static.cloudflareinsights.com/beacon.min.js' } })
+  assert.equal(dataset.enhancement, 'pending')
+  listeners.get('error')({ target: { tagName: 'SCRIPT', src: 'https://strr.tech/assets/main-test1234.js' } })
+  assert.equal(dataset.enhancement, 'failed')
+})
 
 test('primary labels meet normal-text contrast in both themes', () => {
   const css = read('src/styles.css')

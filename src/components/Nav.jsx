@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { AnimatePresence, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDown, List, Moon, Sun, X } from '@phosphor-icons/react'
 import Brand from './Brand.jsx'
 
@@ -71,6 +72,7 @@ export default function Nav() {
   useEffect(() => {
     if (!open) return
     const dialog = menuRef.current
+    const opener = openerRef.current
     const previousOverflow = document.body.style.overflow
     dialog.showModal()
     dialog.querySelector('[aria-label="Close menu"]').focus()
@@ -82,7 +84,7 @@ export default function Nav() {
       desktop.removeEventListener('change', onResize)
       dialog.close()
       document.body.style.overflow = previousOverflow
-      openerRef.current?.focus({ preventScroll: true })
+      opener?.focus({ preventScroll: true })
     }
   }, [open])
 

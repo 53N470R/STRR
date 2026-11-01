@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'motion/react'
+import { useInView } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import { reveal3d } from './motionPresets.js'
 
@@ -32,6 +33,9 @@ export default function NextProject() {
   const visible = useInView(ref)
   const name = useScramble(reduce, visible)
   useEffect(() => {
+    if (visible && !reduce) import('./nextProjectTheme.css').catch(() => {})
+  }, [visible, reduce])
+  useEffect(() => {
     const card = ref.current
     const resume = () => { card.dataset.animationRunning = String(visible && !document.hidden) }
     resume()
@@ -39,7 +43,7 @@ export default function NextProject() {
     return () => document.removeEventListener('visibilitychange', resume)
   }, [visible])
   return (
-    <motion.article ref={ref} className="next-card" data-animation-running="false" {...reveal3d} aria-label="Next project, coming soon">
+    <motion.article ref={ref} className="next-card" data-animation-running="false" data-reduced={reduce} {...reveal3d} aria-label="Next project, coming soon">
       <div className="next-icon" aria-hidden="true">
         <span className="next-ring" />
         <span className="next-core" />

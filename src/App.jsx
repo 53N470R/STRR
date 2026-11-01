@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
+import AnimationProvider from './AnimationProvider.jsx'
 import { scheduleSmoothScroll } from './scrollScheduling.js'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
@@ -28,16 +29,18 @@ function useSmoothScroll() {
 export default function App() {
   useSmoothScroll()
   return (
-    <ProjectStatusProvider>
-      <a className="skip" href="#main">Skip to content</a>
-      <Nav />
-      <main id="main">
-        <Hero />
-        <Manifesto />
-        <Projects />
-        <Team />
-      </main>
-      <Footer />
-    </ProjectStatusProvider>
+    <AnimationProvider>
+      <ProjectStatusProvider>
+        <a className="skip" href="#main">Skip to content</a>
+        <Nav />
+        <main id="main">
+          <Hero />
+          <Manifesto />
+          <Projects />
+          <Team />
+        </main>
+        <Footer />
+      </ProjectStatusProvider>
+    </AnimationProvider>
   )
 }

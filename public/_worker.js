@@ -18,7 +18,7 @@ export function analyticsAllowed(request) {
     && request.cf?.isEUCountry !== '1' && request.cf?.isEUCountry !== true
 }
 
-async function serveHTML(request, assets) {
+async function serveHTML(request, assets, version) {
   // A 304 could reuse an earlier response's nonce. Always return fresh HTML headers.
   const requestHeaders = new Headers(request.headers)
   requestHeaders.delete('If-None-Match')
@@ -36,6 +36,7 @@ async function serveHTML(request, assets) {
   if (analytics) csp = csp.replace(/(^|;)(\s*connect-src\s+[^;]*)/, `$1$2 ${BEACON_REPORT}`)
   headers.set('Content-Security-Policy', csp)
   headers.set('Cache-Control', 'private, no-store')
+  if (typeof version?.id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(version.id)) headers.set('X-STRR-Worker-Version', version.id)
   headers.delete('ETag')
   headers.delete('Last-Modified')
   if (analytics) headers.delete('Content-Length')
@@ -145,7 +146,7 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
     if (path === '/api/project-status') return handleStatusRequest(request, service)
-    if (HTML_PATHS.has(path) && ['GET', 'HEAD'].includes(request.method)) return serveHTML(request, env.ASSETS)
+    if (HTML_PATHS.has(path) && ['GET', 'HEAD'].includes(request.method)) return serveHTML(request, env.ASSETS, env.CF_VERSION_METADATA)
     return env.ASSETS.fetch(request)
   },
 }

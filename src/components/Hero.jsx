@@ -1,8 +1,9 @@
+import * as motion from 'motion/react-m'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import { ArrowDown, Pause, Play } from '@phosphor-icons/react'
-import { LETITSYNC_URL } from '../data.js'
+import { cioAtlas, LETITSYNC_URL } from '../data.js'
 import Magnetic from './Magnetic.jsx'
 import { useProjectStatus, statusText, statusDotStyle } from '../ProjectStatus.jsx'
 
@@ -31,15 +32,20 @@ function readColors() {
 function HeroStatus() {
   const { status, checkedAt } = useProjectStatus()
   return (
-    <a
-      className="badge"
-      href={LETITSYNC_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}
-    >
-      <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {status === 'online' ? 'LetItSync is live' : `LetItSync · ${statusText(status)}`}
-    </a>
+    <div className="hero-badges">
+      <a
+        className="badge"
+        href={LETITSYNC_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={checkedAt ? `Website availability checked ${checkedAt}` : 'Website availability is not yet confirmed'}
+      >
+        <span className="live-dot" data-status={status} style={statusDotStyle(status)} aria-hidden="true" /> {status === 'online' ? 'LetItSync is live' : `LetItSync · ${statusText(status)}`}
+      </a>
+      <a className="badge" href={cioAtlas.url} target="_blank" rel="noopener noreferrer">
+        <span className="live-dot" aria-hidden="true" /> CIO is live
+      </a>
+    </div>
   )
 }
 

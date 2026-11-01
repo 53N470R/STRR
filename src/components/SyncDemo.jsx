@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'motion/react'
+import { useInView } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import { startWaveform, WAVE_PERIOD as PERIOD } from './waveformAnimation.js'
 

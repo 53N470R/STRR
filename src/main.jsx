@@ -17,3 +17,4 @@ const root = document.getElementById('root')
 // Attach behavior to the prerendered page; development's empty root still mounts normally.
 if (root.hasChildNodes()) hydrateRoot(root, app)
 else createRoot(root).render(app)
+document.documentElement.dataset.appReady = 'true'

@@ -18,7 +18,7 @@ test('the prerendered synchronization example supplies the same initial offsets 
 
 test('initial HTML includes the original main content and crawlable links', () => {
   const html = read('dist/index.html')
-  for (const text of ['id="hero-title"', 'id="about"', 'id="projects"', 'id="team"', 'Rooms with short codes', 'Jayesh', 'Manas', 'Kushal', 'href="/privacy"', 'href="/terms"']) assert.ok(html.includes(text), `Not prerendered: ${text}`)
+  for (const text of ['id="hero-title"', 'id="about"', 'id="projects"', 'id="team"', 'CIO Atlas', 'Jayesh', 'Manas', 'Kushal', 'href="/privacy"', 'href="/terms"']) assert.ok(html.includes(text), `Not prerendered: ${text}`)
   assert.equal((html.match(/<h1\b/g) || []).length, 1)
 })
 
@@ -81,4 +81,19 @@ test('brand identity and product attribution agree across the title, social meta
   assert.match(organization.description, /independent/i)
   assert.ok(!organization.legalName && !organization.address && !organization.taxID && !organization.sameAs)
   assert.match(html, /href="https:\/\/letitsync\.strr\.tech"/)
+})
+
+test('project cards keep the sync illustration, remove the retired phone/features, and explain CIO Atlas', () => {
+  const projects = read('dist/index.html').match(/<section id="projects"[^>]*>[\s\S]*?<\/section>/)?.[0]
+  assert.ok(projects, 'Projects must be rendered before JavaScript loads')
+  for (const removed of ['Rooms with short codes', 'One shared queue', 'Tuning per device', 'Installs like an app', 'phone-screen', 'letitsync-light.webp', 'letitsync-dark.webp']) {
+    assert.ok(!projects.includes(removed), `Retired project content remains: ${removed}`)
+  }
+  assert.equal((projects.match(/class="sd-row"/g) || []).length, 3)
+  assert.ok(projects.includes('lt3d-zone') && projects.includes('Open LetItSync'))
+  for (const visible of ['CIO is live', 'Institutional capital', 'Strategic sectors', 'Global markets', 'Explore CIO Atlas', 'Illustrative connections']) {
+    assert.ok(projects.includes(visible), `Missing CIO card content: ${visible}`)
+  }
+  assert.ok(!projects.includes('cio is live'))
+  assert.match(projects, /href="https:\/\/cio\.strr\.tech" target="_blank" rel="noopener noreferrer"/)
 })

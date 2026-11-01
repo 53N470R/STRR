@@ -34,8 +34,9 @@ const proj = (x, y, z) => [
  * @param {number} [o.rows] cubes per layer, deep
  * @param {boolean} [o.animated]
  * @param {number} [o.pad] empty space around the stack, in viewBox units
+ * @param {string} [o.symbolPrefix] unique per SVG; reuse its three cube shapes
  */
-export function stackMarkup({ bottom = 'themed', cols = 8, rows = 6, animated = true, pad = 4 } = {}) {
+export function stackMarkup({ bottom = 'themed', cols = 8, rows = 6, animated = true, pad = 4, symbolPrefix } = {}) {
   const low = bottom === 'dark' ? DARK_ON_DARK : bottom === 'light' ? DARK_ON_LIGHT : DARK_THEMED
   const layers = [low, CORAL, CREAM]
   const depth = (i, j) => i * Math.sin(YAW) + j * Math.cos(YAW)
@@ -72,6 +73,24 @@ export function stackMarkup({ bottom = 'themed', cols = 8, rows = 6, animated = 
 
   // Wave timing scales with grid size so a small favicon grid still spans the loop.
   const step = 0.055 * (14 / (cols + rows))
+  if (symbolPrefix) {
+    // Orthographic projection gives every cube the same three face shapes.
+    // Keep the existing paint order and per-cube ripple, sharing only geometry.
+    const defs = layers.map((pal, li) => {
+      const c = cubes.find(cube => cube.li === li)
+      const [x0, y0] = c.front[0]
+      const relative = face => face.map(([x, y]) => `${((x - x0) * s).toFixed(4)},${((y - y0) * s).toFixed(4)}`).join(' ')
+      return `<g id="${symbolPrefix}-${li}"><polygon points="${relative(c.front)}" fill="${pal[1]}"/><polygon points="${relative(c.side)}" fill="${pal[2]}"/><polygon points="${relative(c.top)}" fill="${pal[0]}"/></g>`
+    }).join('')
+    const instances = cubes.map(c => {
+      const attrs = animated
+        ? ` class="cw" style="animation-delay:${(c.li * 0.85 + (c.i + (rows - 1 - c.j)) * step).toFixed(3)}s"`
+        : ''
+      const [x, y] = c.front[0]
+      return `<use href="#${symbolPrefix}-${c.li}" x="${(x * s + ox).toFixed(4)}" y="${(y * s + oy).toFixed(4)}"${attrs}/>`
+    }).join('')
+    return `<defs>${defs}</defs>${instances}`
+  }
   return cubes.map((c) => {
     const attrs = animated
       ? ` class="cw" style="animation-delay:${(c.li * 0.85 + (c.i + (rows - 1 - c.j)) * step).toFixed(3)}s"`

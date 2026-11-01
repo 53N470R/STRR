@@ -1,11 +1,19 @@
-import { useSyncExternalStore } from 'react'
-import { useReducedMotion as useMotionReducedMotion } from 'motion/react'
+import { useContext, useSyncExternalStore } from 'react'
+import { AnimationFailureContext } from './AnimationProvider.jsx'
 
-const subscribe = () => () => {}
-const serverSnapshot = () => null
+let media
+const preference = () => media ||= window.matchMedia('(prefers-reduced-motion: reduce)')
+const subscribe = notify => {
+  const query = preference()
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const snapshot = () => preference().matches
+const serverSnapshot = () => false
 
 // Match the prerender's first render, then apply the browser preference.
 export function useReducedMotion() {
-  const reduced = useMotionReducedMotion()
-  return !!useSyncExternalStore(subscribe, () => reduced, serverSnapshot)
+  const failed = useContext(AnimationFailureContext)
+  const reduced = useSyncExternalStore(subscribe, snapshot, serverSnapshot)
+  return reduced || failed
 }

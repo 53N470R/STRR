@@ -32,3 +32,13 @@ audit/post-deploy/local-patched-*.json
 audit/post-deploy/live-home.html
 audit/post-deploy/live-checks.json
 audit/post-deploy/after-assets.json
+audit/ci/
+audit/browser-binaries/
+audit/release-hardening-2026-10-14/github-head/
+audit/release-hardening-2026-10-14/head-text.json
+audit/release-hardening-2026-10-14/head-binary.json
+audit/release-hardening-2026-10-14/head-missing.json
+audit/release-hardening-2026-10-14/before-lenis-dist/
+audit/release-hardening-2026-10-14/lock-check/
+audit/release-hardening-2026-10-14/worker-dry-run/
+audit/release-hardening-2026-10-14/font-probe/

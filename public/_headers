@@ -12,6 +12,10 @@ https://:worker.:account.workers.dev/*
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Deployment identity must never reuse a previous release's metadata.
+/release.json
+  Cache-Control: no-store
+
 # Photos, screenshots and icons: cache for a week.
 /team/*
   Cache-Control: public, max-age=604800

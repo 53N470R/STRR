@@ -1,5 +1,6 @@
+import * as motion from 'motion/react-m'
 import { useRef } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { useMotionValue, useSpring } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 
 // Pulls its child a few pixels toward the pointer, then springs back.

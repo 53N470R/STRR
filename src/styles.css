@@ -1,10 +1,10 @@
 /* Tokens follow DESIGN.md: cream canvas, serif display, coral accent, dark
    product surfaces. Radii: 8px controls, 12px cards, 16px hero card, pill badges. */
 :root {
-  --canvas: #faf9f5;
-  --surface-soft: #f5f0e8;
-  --surface-card: #efe9de;
-  --surface-strong: #e8e0d2;
+  --canvas: #f0eee8;
+  --surface-soft: #e9e5dd;
+  --surface-card: #e2ddd3;
+  --surface-strong: #d8d2c7;
   --dark: #181715;
   --dark-elevated: #252320;
   --dark-soft: #1f1e1b;
@@ -13,7 +13,7 @@
   --body: #3d3d3a;
   --muted: #6c6a64;
   --muted-soft: #8e8b82;
-  --hairline: #e6dfd8;
+  --hairline: #d8d3c9;
   --primary: #cc785c;
   /* Button fill: the darker coral keeps white labels above 4.5:1 contrast. */
   --primary-fill: #a9583e;
@@ -292,18 +292,23 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 
 .product-demo { margin-top: clamp(32px, 4vw, 48px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--dark-line); }
 /* CIO Atlas keeps its own slate, stone and gold palette inside this card. */
-.cio-project, .next-card {
+.next-card {
   --cio-bg: #f3f3ef; --cio-panel: #fcfcf9; --cio-text: #1b2a32;
   --cio-muted: #657780; --cio-border: #dce1db; --cio-accent: #927340; --cio-green: #32775e;
 }
 .cio-project {
   margin-top: 32px; background: var(--cio-bg); color: var(--cio-muted); border: 1px solid var(--cio-border);
 }
-:root[data-theme='dark'] :is(.cio-project, .next-card) {
+.cio-project, :root[data-theme='dark'] .next-card {
   --cio-bg: #0f161c; --cio-panel: #141e25; --cio-text: #e6e8e6;
   --cio-muted: #8b9ba4; --cio-border: #28353e; --cio-accent: #c1a77b; --cio-green: #83b6a2;
 }
-.cio-project::before, .cio-project::after { display: none; }
+/* Match the project spotlight with CIO Atlas gold. */
+.cio-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .95), transparent 65%); }
+.cio-project::after { background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .09), transparent 55%); }
+@media (prefers-reduced-motion: reduce) {
+  .cio-project::before, .cio-project::after { display: none; }
+}
 .cio-project h3, .cio-project .product-blurb { color: var(--cio-text); }
 .cio-project .product-status { color: var(--cio-muted); }
 .cio-project .live-dot { background: var(--cio-green); }

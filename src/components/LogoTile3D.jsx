@@ -57,8 +57,8 @@ export default function LogoTile3D({ size = 72, label }) {
   }, [reduce])
   const px = useMotionValue(0)
   const py = useMotionValue(0)
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-26, 26]), { stiffness: 140, damping: 16 })
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [22, -22]), { stiffness: 140, damping: 16 })
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-34, 34]), { stiffness: 170, damping: 22 })
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [28, -28]), { stiffness: 170, damping: 22 })
 
   // Follow the pointer anywhere over the surrounding card, not just the icon,
   // so the icon turns to face it as you move around the project.
@@ -68,7 +68,7 @@ export default function LogoTile3D({ size = 72, label }) {
     if (!area || reduce) return
     const onMove = (e) => {
       if (e.pointerType === 'touch') return
-      const r = el.getBoundingClientRect()
+      const r = el.parentElement.getBoundingClientRect()
       px.set(Math.max(-0.5, Math.min(0.5, (e.clientX - (r.left + r.width / 2)) / 900)))
       py.set(Math.max(-0.5, Math.min(0.5, (e.clientY - (r.top + r.height / 2)) / 600)))
     }
@@ -81,7 +81,7 @@ export default function LogoTile3D({ size = 72, label }) {
   return (
     <span className="lt3d-zone" role={label ? 'img' : undefined} aria-label={label}>
       <span className="lt3d-scene" style={{ width: size, height: size }} aria-hidden="true">
-        <motion.span ref={ref} className={`lt3d${reduce ? '' : ' is-idle'}`} style={{ rotateX, rotateY }}>
+        <motion.span ref={ref} className={`lt3d${reduce ? '' : ' is-idle'}`} style={{ rotateX: reduce ? 0 : rotateX, rotateY: reduce ? 0 : rotateY }}>
           {/* thickness: darker copies of the tile, stepped back */}
           {[3, 2, 1].map((k) => (
             <svg key={k} className="lt3d-layer lt3d-edge" viewBox={VB} style={{ transform: `translateZ(${-k * 2.2}px)`, opacity: 1 - k * 0.12 }}>

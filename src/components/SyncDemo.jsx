@@ -46,7 +46,7 @@ function Row({ name, drift, synced, scrollRef }) {
           width={PERIOD * 6}
           height="44"
           animate={{ x: -offset }}
-          transition={{ type: 'spring', stiffness: 120, damping: 16 }}
+          transition={{ type: 'spring', stiffness: 190, damping: 22 }}
           aria-hidden="true"
         >
           <g ref={scrollRef}>

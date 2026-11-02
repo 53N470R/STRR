@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import './fonts.css'
-import 'lenis/dist/lenis.css'
 import './styles.css'
 import App from './App.jsx'
 

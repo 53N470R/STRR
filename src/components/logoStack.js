@@ -103,8 +103,8 @@ export function stackMarkup({ bottom = 'themed', cols = 8, rows = 6, animated = 
 export const RIPPLE_CSS = `
 .cw { animation: strr-ripple ${LOOP}s cubic-bezier(.37,0,.63,1) infinite; }
 @keyframes strr-ripple {
-  0%, 30%, 100% { transform: translateY(0); filter: brightness(1); }
-  9% { transform: translateY(-2.6px); filter: brightness(1.2); }
-  18% { transform: translateY(.3px); filter: brightness(1.02); }
-  24% { transform: translateY(0); filter: brightness(1); }
+  0%, 30%, 100% { transform: translateY(0); }
+  9% { transform: translateY(-2.6px); }
+  18% { transform: translateY(.3px); }
+  24% { transform: translateY(0); }
 }`

@@ -43,3 +43,10 @@ export const cioAtlas = {
     { id: 'markets', label: 'Markets', title: 'Global markets', description: 'Connect macroeconomic developments with commodities, currencies and public markets.', nodes: ['Global macro', 'Commodities', 'Foreign exchange', 'Public markets'] },
   ],
 }
+
+export const weekcode = {
+  name: 'WeekCode',
+  host: 'weekcode.onrender.com',
+  url: 'https://weekcode.onrender.com',
+  blurb: 'A focused place for students to solve weekly coding challenges.',
+}

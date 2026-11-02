@@ -58,9 +58,7 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--canvas);
@@ -143,6 +141,20 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 }
 @keyframes ping { 0% { transform: scale(1); opacity: .6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
 
+/* Stronger foreground responses, gated for pointer and motion preferences. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:not(.cio-open):hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+  .btn:not(.cio-open):active { transform: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+  .btn > svg, .brand-mark, .icon-btn svg { transition: transform .35s var(--ease); }
+  .hero-actions .btn:hover > svg, .nav-cta:hover > svg { transform: translateY(4px); }
+  .product .btn:not(.btn-sm):hover > svg { transform: translate(3px, -3px); }
+  .brand:hover .brand-mark { transform: translateY(-2px); }
+  .icon-btn:hover svg { transform: rotate(8deg); }
+  .cio-project .product-id:hover .cio-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 var(--cio-border); }
+  .product .cio-open:hover { transform: none; box-shadow: 0 6px 0 var(--cio-border); }
+  .product .cio-open:active { transform: none; box-shadow: 0 2px 0 var(--cio-border); }
+}
+
 /* ---------- nav ---------- */
 .nav {
   position: sticky; top: 0; z-index: 30; height: var(--nav);
@@ -161,10 +173,10 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .brand-mark .cw { animation: strr-ripple 3.6s cubic-bezier(.37,0,.63,1) infinite; }
 .brand-mark[data-animation-running='false'] .cw { animation-play-state: paused; }
 @keyframes strr-ripple {
-  0%, 30%, 100% { transform: translateY(0); filter: brightness(1); }
-  9% { transform: translateY(-2.6px); filter: brightness(1.2); }
-  18% { transform: translateY(.3px); filter: brightness(1.02); }
-  24% { transform: translateY(0); filter: brightness(1); }
+  0%, 30%, 100% { transform: translateY(0); }
+  9% { transform: translateY(-2.6px); }
+  18% { transform: translateY(.3px); }
+  24% { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) { .brand-mark .cw { animation: none; } }
 .brand-name { font: 600 18px/1 var(--sans); letter-spacing: -0.02em; }
@@ -221,7 +233,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 /* Prerendered headline and actions paint immediately; scrolling still animates them. */
 .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.magnetic { display: inline-flex; }
+.magnetic, .magnetic-content { display: inline-flex; }
 
 .hero-slot { position: relative; min-height: 0; }
 .hero-pause {
@@ -307,6 +319,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .cio-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .95), transparent 65%); }
 .cio-project::after { background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .09), transparent 55%); }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .cio-project::before, .cio-project::after { display: none; }
 }
 .cio-project h3, .cio-project .product-blurb { color: var(--cio-text); }
@@ -355,6 +368,75 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   .cio-project .product-demo { margin-top: 24px; padding-top: 16px; }
 }
 
+/* WeekCode: its own charcoal, white and orange, in either site theme. */
+.weekcode-project {
+  --wc-bg: #1a1a1a; --wc-panel: #262626; --wc-border: #3d3d3d;
+  --wc-text: #fff; --wc-muted: #a9abb0; --wc-accent: #ffa116; --wc-green: #64cf89;
+  margin-top: 32px; border: 1px solid var(--wc-border); background: var(--wc-bg); color: var(--wc-muted);
+}
+.weekcode-project h3 { color: var(--wc-text); }
+.weekcode-project h3 > span { color: var(--wc-accent); }
+.weekcode-project .product-status { color: var(--wc-muted); }
+.weekcode-project .live-dot, .weekcode-project .live-dot::after { background: var(--wc-green); }
+.weekcode-project :focus-visible { outline-color: var(--wc-accent); }
+.weekcode-project .product-demo { border-color: var(--wc-border); }
+.weekcode-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(255, 161, 22, .95), transparent 65%); }
+.weekcode-project::after { background: none; }
+.weekcode-background { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; border-radius: inherit; }
+.weekcode-mark {
+  display: grid; place-items: center; flex: 0 0 84px; width: 84px; height: 84px;
+  border: 1px solid var(--wc-border); border-radius: var(--r-md); background: var(--wc-panel);
+  box-shadow: 0 4px 0 #0e0e0e; transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.weekcode-mark svg { width: 56px; height: 56px; }
+.weekcode-open, .weekcode-run { background: var(--wc-accent); color: #1a1a1a; border-color: transparent; }
+.weekcode-open:hover, .weekcode-run:hover { background: #ffb84d; color: #1a1a1a; }
+.weekcode-demo { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; min-height: clamp(220px, 22vw, 272px); align-items: center; }
+.weekcode-copy { display: grid; gap: 18px; }
+.weekcode-eyebrow { color: var(--wc-accent); font-size: 11px; }
+.weekcode-intro { max-width: 36ch; color: var(--wc-text); font-size: 18px; line-height: 1.6; }
+.weekcode-detail { font-size: 13px; line-height: 1.7; }
+.weekcode-note { padding-top: 12px; border-top: 1px solid var(--wc-border); font-size: 10px; }
+.weekcode-editor {
+  min-width: 0; border: 1px solid var(--wc-border); border-radius: var(--r-md); background: var(--wc-panel);
+  box-shadow: 0 5px 0 #0e0e0e; overflow: hidden; transform: none;
+  transition: transform .6s var(--ease), border-color .3s var(--ease), box-shadow .4s var(--ease);
+}
+.weekcode-editor-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--wc-border); font-size: 11px; }
+.weekcode-editor-head > span:first-child { color: var(--wc-accent); }
+.weekcode-editor-label { margin-left: auto; color: var(--wc-muted); font-size: 9px; letter-spacing: .12em; }
+.weekcode-code { margin: 0; padding: 18px; color: #eff1f6; font: 12px/1.9 var(--mono); }
+.weekcode-line { display: inline-flex; width: 100%; gap: 20px; }
+.weekcode-line i { flex: 0 0 10px; color: var(--wc-muted); font-style: normal; user-select: none; }
+.weekcode-line b { color: var(--wc-accent); font-weight: 400; }
+.weekcode-line em { color: #64cf89; font-style: normal; }
+.weekcode-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--wc-border); }
+.weekcode-result > span { font-size: 11px; }
+.weekcode-result .weekcode-run { min-height: 44px; padding-inline: 12px; font-size: 11px; gap: 12px; }
+.weekcode-editor[data-ran='true'] { border-color: #58976b; }
+.weekcode-editor[data-ran='true'] .weekcode-result > span { color: var(--wc-green); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .weekcode-project:hover .weekcode-editor, .weekcode-editor:focus-within { transform: translateY(-4px); box-shadow: 0 8px 0 #0e0e0e; }
+  .weekcode-project .product-id:hover .weekcode-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 #3d3d3d; }
+}
+@media (max-width: 640px) {
+  .weekcode-demo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .weekcode-editor { transform: none; }
+  .weekcode-project .product-demo { margin-top: 24px; padding-top: 24px; }
+  .weekcode-copy { gap: 12px; }
+  .weekcode-eyebrow, .weekcode-detail { display: none; }
+  .weekcode-code { font-size: 11px; }
+  .weekcode-result { padding-inline: 12px; gap: 8px; }
+}
+@media (max-width: 360px) {
+  .weekcode-mark { flex-basis: 64px; width: 64px; height: 64px; }
+  .weekcode-mark svg { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weekcode-project::before, .weekcode-project::after { display: none; }
+  .weekcode-mark, .weekcode-editor { transform: none; transition: none; }
+}
+
 /* sync demo */
 .sd { background: var(--dark-soft); border-radius: var(--r-md); padding: 8px 0; position: relative; overflow: hidden; }
 .sd-rows { position: relative; }
@@ -379,7 +461,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .next-icon { position: relative; width: 72px; height: 72px; display: grid; place-items: center; }
 .next-ring {
   position: absolute; inset: 0; border-radius: 18px; border: 1.5px dashed var(--cio-accent);
-  animation: spin 14s linear infinite;
+  animation: spin 10s linear infinite;
 }
 .next-core { width: 28px; height: 28px; border-radius: 8px; background: var(--cio-accent); opacity: .9; animation: breathe 2.8s var(--ease) infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -559,7 +641,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .lt3d-zone { display: inline-flex; padding: 6px; margin: -6px; }
 .lt3d-scene { position: relative; display: inline-block; perspective: 420px; flex: none; }
 .lt3d { position: absolute; inset: 0; transform-style: preserve-3d; }
-.lt3d.is-idle { animation: lt3d-drift 7s ease-in-out infinite; }
+.lt3d.is-idle { animation: lt3d-drift 5.6s ease-in-out infinite; }
 .lt3d-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .lt3d-cans { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .18)); }
 .lt3d-wave { transform-box: fill-box; transform-origin: center; }
@@ -567,7 +649,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
    fights the pointer tilt (which uses rotate) */
 @keyframes lt3d-drift {
   0%, 100% { translate: 0 0 0; }
-  50% { translate: 0 -3px 6px; }
+  50% { translate: 0 -6px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .lt3d.is-idle { animation: none; } }
 

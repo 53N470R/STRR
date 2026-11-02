@@ -7,7 +7,7 @@ import { cioAtlas, LETITSYNC_URL } from '../data.js'
 import Magnetic from './Magnetic.jsx'
 import { useProjectStatus, statusText, statusDotStyle } from '../ProjectStatus.jsx'
 
-const EASE = [0.16, 1, 0.3, 1]
+const EASE = [0.22, 0.61, 0.36, 1]
 const TITLE = ['Code in.', 'Subdomain out.']
 
 // Linear map of v from [a, b] to [from, to], held at the ends.
@@ -77,7 +77,7 @@ export default function Hero() {
   const round = useTransform(inv, (v) => v * 16)
   const clipPath = useMotionTemplate`inset(${t}px ${r}px ${b}px ${l}px round ${round}px)`
   const copyOpacity = useTransform(scrollYProgress, (v) => ramp(v, 0.01, 0.08, 1, 0))
-  const copyY = useTransform(scrollYProgress, (v) => ramp(v, 0, 0.1, 0, -60))
+  const copyY = useTransform(scrollYProgress, (v) => ramp(v, 0, 0.1, 0, -96))
   const uiOpacity = useTransform(scrollYProgress, (v) => ramp(v, OPEN_END - 0.03, OPEN_END + 0.01))
   const bar = useTransform(story, (v) => `${v * 100}%`)
   const uiEvents = useTransform(uiOpacity, (v) => (v > 0.5 ? 'auto' : 'none'))
@@ -197,15 +197,15 @@ export default function Hero() {
           style={staticMode ? undefined : { clipPath }}
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
+          transition={{ duration: 0.65, ease: EASE, delay: 0.15 }}
         >
           <motion.canvas
             key={reduce ? 'reduced' : 'animated'}
             ref={canvasRef}
             aria-hidden="true"
-            initial={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
-            animate={ready ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : { opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
-            transition={{ duration: 1.6, ease: EASE }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: ready ? 1 : 0 }}
+            transition={{ duration: 1.2, ease: EASE }}
           />
         </motion.div>
 
@@ -265,10 +265,10 @@ export default function Hero() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={cur.key}
-                  initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -14, filter: 'blur(6px)' }}
-                  transition={{ duration: 0.45, ease: EASE }}
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -22 }}
+                  transition={{ duration: 0.4, ease: EASE }}
                 >
                   <p className="display-lg story-title">{cur.title}</p>
                   <p className="story-text">{cur.text}</p>

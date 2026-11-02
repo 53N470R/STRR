@@ -157,8 +157,8 @@ export function createAtlasScene(host, settings, onFailure) {
     }
   }
   function resize() {
-    const box = host.getBoundingClientRect()
-    width = box.width; height = box.height
+    // Perspective transforms must not change the buffer or projection dimensions.
+    width = host.clientWidth; height = host.clientHeight
     host.style.setProperty('--atlas-hub-size', `${height * .4}px`)
     if (resizeBuffer(width, height, Math.min(devicePixelRatio || 1, 3))) {
       camera.aspect = width / height; camera.updateProjectionMatrix(); wake()
@@ -182,21 +182,21 @@ export function createAtlasScene(host, settings, onFailure) {
     pointerY = clamp((event.clientY - box.top) / box.height * 2 - 1, -1, 1)
     if (drag) {
       const elapsed = Math.max(.008, (event.timeStamp - drag.time) / 1000)
-      const velocity = (event.clientX - drag.previousX) / box.width * 2.5 / elapsed
-      drag.velocity = clamp(drag.velocity * .6 + velocity * .4, -2.4, 2.4)
+      const velocity = (event.clientX - drag.previousX) / box.width * 2.9 / elapsed
+      drag.velocity = clamp(drag.velocity * .6 + velocity * .4, -2.8, 2.8)
       drag.previousX = event.clientX; drag.time = event.timeStamp
-      targetYaw = drag.yaw + (event.clientX - drag.x) / box.width * 2.5
+      targetYaw = drag.yaw + (event.clientX - drag.x) / box.width * 2.9
       targetPitch = clamp(drag.pitch + (event.clientY - drag.y) / box.height, -.65, .65)
     } else {
-      targetYaw = orbitYaw + pointerX * .17
-      targetPitch = clamp(orbitPitch + pointerY * .1, -.65, .65)
+      targetYaw = orbitYaw + pointerX * .26
+      targetPitch = clamp(orbitPitch + pointerY * .15, -.65, .65)
     }
     wake()
   }, { signal: events.signal })
   function release(event) {
     if (drag) {
       const fresh = event.timeStamp - drag.time < 100
-      orbitYaw = targetYaw + (event.type === 'pointerup' && fresh ? drag.velocity * .15 : 0)
+      orbitYaw = targetYaw + (event.type === 'pointerup' && fresh ? drag.velocity * .18 : 0)
       orbitPitch = targetPitch; targetYaw = orbitYaw
     }
     drag = null; canvas.dataset.dragging = 'false'; host.dataset.dragging = 'false'; wake()

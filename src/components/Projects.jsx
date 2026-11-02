@@ -1,19 +1,36 @@
 import * as motion from 'motion/react-m'
 import { ArrowUpRight } from '@phosphor-icons/react'
-import { cioAtlas, letitsync as p } from '../data.js'
+import { cioAtlas, weekcode, letitsync as p } from '../data.js'
 import SyncDemo from './SyncDemo.jsx'
 import NextProject from './NextProject.jsx'
 import LogoTile3D from './LogoTile3D.jsx'
 import CIOAtlasDemo from './CIOAtlasDemo.jsx'
+import WeekCodeDemo, { WeekCodeMark } from './WeekCodeDemo.jsx'
+import WeekCodeBackground from './WeekCodeBackground.jsx'
 import { reveal3d as reveal } from './motionPresets.js'
 import { useProjectStatus, statusText, statusDotStyle } from '../ProjectStatus.jsx'
 
+const pendingSpots = new WeakMap()
 function spot(e) {
   const el = e.currentTarget
-  const r = el.getBoundingClientRect()
-  el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-  el.style.setProperty('--my', `${e.clientY - r.top}px`)
-  el.style.setProperty('--spot', 1)
+  const pending = pendingSpots.get(el)
+  if (pending) { pending.x = e.clientX; pending.y = e.clientY; return }
+  const point = { x: e.clientX, y: e.clientY, frame: 0 }
+  point.frame = requestAnimationFrame(() => {
+    pendingSpots.delete(el)
+    if (!el.isConnected) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${point.x - r.left}px`)
+    el.style.setProperty('--my', `${point.y - r.top}px`)
+    el.style.setProperty('--spot', 1)
+  })
+  pendingSpots.set(el, point)
+}
+function clearSpot(e) {
+  const el = e.currentTarget
+  const pending = pendingSpots.get(el)
+  if (pending) { cancelAnimationFrame(pending.frame); pendingSpots.delete(el) }
+  el.style.setProperty('--spot', 0)
 }
 
 function ProjectAvailability() {
@@ -31,10 +48,10 @@ export default function Projects() {
       <div className="wrap">
         <motion.div className="section-head" {...reveal}>
           <h2 id="projects-title" className="display-lg">Projects</h2>
-          <p className="lede">Everything we have running. Each one opens on its own subdomain.</p>
+          <p className="lede">Everything we have running. Open a project and explore.</p>
         </motion.div>
 
-        <motion.article className="product sync-project" {...reveal} aria-labelledby="lis-title" onPointerMove={spot} onPointerLeave={(e) => e.currentTarget.style.setProperty('--spot', 0)}>
+        <motion.article className="product sync-project" {...reveal} aria-labelledby="lis-title" onPointerMove={spot} onPointerLeave={clearSpot}>
           <div className="sync-project-head">
             <div className="product-id">
               <LogoTile3D size={84} />
@@ -47,7 +64,7 @@ export default function Projects() {
           <div className="product-demo"><SyncDemo /></div>
         </motion.article>
 
-        <motion.article className="product cio-project" {...reveal} aria-labelledby="cio-title" onPointerMove={spot} onPointerLeave={(e) => e.currentTarget.style.setProperty('--spot', 0)}>
+        <motion.article className="product cio-project" {...reveal} aria-labelledby="cio-title" onPointerMove={spot} onPointerLeave={clearSpot}>
           <div className="sync-project-head">
             <div className="product-id">
               <span className="cio-mark" aria-hidden="true">CIO</span>
@@ -58,6 +75,20 @@ export default function Projects() {
             </a>
           </div>
           <div className="product-demo"><CIOAtlasDemo /></div>
+        </motion.article>
+
+        <motion.article className="product weekcode-project" {...reveal} aria-labelledby="weekcode-title" onPointerMove={spot} onPointerLeave={clearSpot}>
+          <WeekCodeBackground />
+          <div className="sync-project-head">
+            <div className="product-id">
+              <span className="weekcode-mark"><WeekCodeMark /></span>
+              <div><h3 id="weekcode-title">Week<span>Code</span></h3><span className="product-status mono"><span className="live-dot" aria-hidden="true" /> {weekcode.name} is live</span></div>
+            </div>
+            <a className="btn weekcode-open" href={weekcode.url} target="_blank" rel="noopener noreferrer">
+              Open WeekCode <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="product-demo"><WeekCodeDemo /></div>
         </motion.article>
 
         <NextProject />

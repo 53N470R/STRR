@@ -4,7 +4,7 @@ import { useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import { EnvelopeSimple, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
 import { MAIL_DOMAIN, team } from '../data.js'
-import { EASE, reveal3d } from './motionPresets.js'
+import { SURFACE_EASE, reveal3d } from './motionPresets.js'
 
 // Each member is a card that tilts in 3D toward the pointer; the initial
 // sits on a raised layer so it floats above the card as it tilts.
@@ -23,7 +23,7 @@ function Member({ m, i }) {
 
   function onMove(e) {
     if (reduce || e.pointerType === 'touch') return
-    const r = ref.current.getBoundingClientRect()
+    const r = ref.current.parentElement.getBoundingClientRect()
     px.set((e.clientX - r.left) / r.width - 0.5)
     py.set((e.clientY - r.top) / r.height - 0.5)
   }
@@ -40,10 +40,10 @@ function Member({ m, i }) {
   return (
     <motion.li
       className="member-slot"
-      initial={{ opacity: 0, y: 60, rotateX: 20, transformPerspective: 900 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, transformPerspective: 900 }}
+      initial={{ opacity: 0, y: 60 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 1, ease: EASE, delay: i * 0.1 }}
+      transition={{ duration: 1, ease: SURFACE_EASE, delay: i * 0.1 }}
     >
     <motion.div
       ref={ref}

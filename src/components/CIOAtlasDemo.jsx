@@ -96,7 +96,7 @@ export default function CIOAtlasDemo() {
           <span>{lens.description}</span>
         </span>
       </figcaption>
-      <p className="atlas-demo-note mono">Illustrative connections · {renderer === 'webgl' && !reduce ? 'Drag to rotate or select a lens' : 'Select a lens to explore'}</p>
+      <p className="atlas-demo-note mono">{renderer === 'webgl' && !reduce ? 'Drag to rotate or select a lens' : 'Select a lens to explore'}</p>
     </figure>
   )
 }

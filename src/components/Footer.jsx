@@ -3,7 +3,8 @@ import { useRef } from 'react'
 import { useInView } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import Brand from './Brand.jsx'
-import { CONTACT_EMAIL, LETITSYNC_URL } from '../data.js'
+import { SURFACE_EASE } from './motionPresets.js'
+import { CONTACT_EMAIL, LETITSYNC_URL, cioAtlas, weekcode } from '../data.js'
 
 const WORD = 'strr.tech'
 
@@ -19,9 +20,9 @@ function Wordmark() {
         <span className="wm-mask" key={i}>
           <motion.span
             className={ch === '.' ? 'wm-dot' : undefined}
-            initial={reduce ? false : { y: '100%' }}
-            animate={inView || reduce ? { y: '0%' } : { y: '100%' }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: i * 0.05 }}
+            initial={reduce ? false : { y: '115%' }}
+            animate={inView || reduce ? { y: '0%' } : { y: '115%' }}
+            transition={{ duration: 1.1, ease: SURFACE_EASE, delay: i * 0.045 }}
           >
             {ch}
           </motion.span>
@@ -38,12 +39,14 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <Brand />
-            <p className="footer-about">A small team building apps and prototypes, each on its own subdomain of strr.tech.</p>
+            <p className="footer-about">A small team building apps and prototypes.</p>
           </div>
           <div>
             <h2 className="footer-h">Projects</h2>
             <ul>
               <li><a href={LETITSYNC_URL} target="_blank" rel="noopener noreferrer">LetItSync</a></li>
+              <li><a href={cioAtlas.url} target="_blank" rel="noopener noreferrer">{cioAtlas.name}</a></li>
+              <li><a href={weekcode.url} target="_blank" rel="noopener noreferrer">{weekcode.name}</a></li>
             </ul>
           </div>
           <div>

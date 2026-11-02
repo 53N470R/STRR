@@ -48,10 +48,10 @@ function ThemeToggle() {
         <motion.span
           key={theme}
           style={{ display: 'grid' }}
-          initial={{ rotate: -60, opacity: 0, scale: 0.6 }}
+          initial={{ rotate: -90, opacity: 0, scale: 0.55 }}
           animate={{ rotate: 0, opacity: 1, scale: 1 }}
-          exit={{ rotate: 60, opacity: 0, scale: 0.6 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+          exit={{ rotate: 90, opacity: 0, scale: 0.55 }}
+          transition={{ type: 'spring', stiffness: 340, damping: 22 }}
         >
           {dark ? <Sun size={18} weight="regular" /> : <Moon size={18} weight="regular" />}
         </motion.span>
@@ -99,7 +99,7 @@ export default function Nav() {
               return (
                 <a key={href} href={href} className={on ? 'is-active' : undefined} aria-current={on ? 'location' : undefined}>
                   {label}
-                  {on && <motion.span className="nav-mark" layoutId="nav-mark" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                  {on && <motion.span className="nav-mark" layoutId="nav-mark" transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
                 </a>
               )
             })}
@@ -149,9 +149,9 @@ export default function Nav() {
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 + i * 0.06, type: 'spring', stiffness: 260, damping: 26 }}
+                  transition={{ delay: 0.05 + i * 0.06, type: 'spring', stiffness: 300, damping: 25 }}
                 >
                   {label}
                 </motion.a>

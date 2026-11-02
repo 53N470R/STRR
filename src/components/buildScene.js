@@ -294,8 +294,8 @@ export async function createBuildScene(canvas, { reducedMotion = false, signal, 
     camera.position.set(Math.sin(orbit) * dist + focus.x, 2.6 + sShip * 1.4 + focus.y, Math.cos(orbit) * dist)
     camera.lookAt(focus.x * 0.9, 0.55 + sShip * 0.2 + focus.y, 0)
     // The scene leans away from the pointer and eases back when it leaves.
-    world.rotation.y = -look.x * 0.16
-    world.rotation.x = look.y * 0.07
+    world.rotation.y = -look.x * 0.24
+    world.rotation.x = look.y * 0.11
     camera.updateMatrixWorld()
     // Projection needs this group's matrix; rendering updates its children later.
     world.updateWorldMatrix(true, false)

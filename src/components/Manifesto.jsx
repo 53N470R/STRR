@@ -8,7 +8,7 @@ const TEXT =
 
 // Words brighten on scroll while remaining readable before they animate.
 function Word({ children, progress, range }) {
-  const opacity = useTransform(progress, range, [0.65, 1])
+  const opacity = useTransform(progress, range, [0.5, 1])
   return <motion.span className="mw" style={{ opacity }}>{children} </motion.span>
 }
 

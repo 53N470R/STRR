@@ -91,7 +91,7 @@ test('project cards keep the sync illustration, remove the retired phone/feature
   }
   assert.equal((projects.match(/class="sd-row"/g) || []).length, 3)
   assert.ok(projects.includes('lt3d-zone') && projects.includes('Open LetItSync'))
-  for (const visible of ['CIO is live', 'Institutional capital', 'Strategic sectors', 'Global markets', 'Explore CIO Atlas', 'Illustrative connections']) {
+  for (const visible of ['CIO is live', 'Institutional capital', 'Strategic sectors', 'Global markets', 'Explore CIO Atlas', 'Select a lens to explore']) {
     assert.ok(projects.includes(visible), `Missing CIO card content: ${visible}`)
   }
   assert.ok(!projects.includes('cio is live'))

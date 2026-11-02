@@ -142,18 +142,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 @keyframes ping { 0% { transform: scale(1); opacity: .6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
 
 /* Stronger foreground responses, gated for pointer and motion preferences. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .btn:not(.cio-open):hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
-  .btn:not(.cio-open):active { transform: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
-  .btn > svg, .brand-mark, .icon-btn svg { transition: transform .35s var(--ease); }
-  .hero-actions .btn:hover > svg, .nav-cta:hover > svg { transform: translateY(4px); }
-  .product .btn:not(.btn-sm):hover > svg { transform: translate(3px, -3px); }
-  .brand:hover .brand-mark { transform: translateY(-2px); }
-  .icon-btn:hover svg { transform: rotate(8deg); }
-  .cio-project .product-id:hover .cio-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 var(--cio-border); }
-  .product .cio-open:hover { transform: none; box-shadow: 0 6px 0 var(--cio-border); }
-  .product .cio-open:active { transform: none; box-shadow: 0 2px 0 var(--cio-border); }
-}
+
 
 /* ---------- nav ---------- */
 .nav {
@@ -170,15 +159,10 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .brand-mark { width: 40px; height: 40px; overflow: visible; }
 :root { --stack-top: #46413b; --stack-left: #2d2a26; --stack-right: #1b1916; }
 :root[data-theme='dark'], .footer { --stack-top: #5c5751; --stack-left: #3b3732; --stack-right: #26231f; }
-.brand-mark .cw { animation: strr-ripple 3.6s cubic-bezier(.37,0,.63,1) infinite; }
+
 .brand-mark[data-animation-running='false'] .cw { animation-play-state: paused; }
-@keyframes strr-ripple {
-  0%, 30%, 100% { transform: translateY(0); }
-  9% { transform: translateY(-2.6px); }
-  18% { transform: translateY(.3px); }
-  24% { transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) { .brand-mark .cw { animation: none; } }
+
+
 .brand-name { font: 600 18px/1 var(--sans); letter-spacing: -0.02em; }
 .nav-links { display: flex; gap: 28px; }
 .nav-links a { font: 500 14px/1.4 var(--sans); color: var(--body); text-decoration: none; }
@@ -282,20 +266,12 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   padding: clamp(24px, 4vw, 56px); overflow: hidden;
 }
 .product { position: relative; isolation: isolate; }
-.product::before, .product::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  opacity: var(--spot, 0); transition: opacity .4s var(--ease);
-}
+
 /* 1px coral rim that brightens nearest the pointer */
-.product::before {
-  padding: 1px;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(217, 137, 109, .95), transparent 65%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
+
 /* faint warm light on the surface under the pointer */
-.product::after { z-index: -1; background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(204, 120, 92, .09), transparent 55%); }
-@media (hover: none) { .product::before, .product::after { display: none; } }
+
+
 .product-id { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .product-id { gap: 18px; }
 .product h3 { font: 400 clamp(32px, 3.4vw, 44px)/1.05 var(--serif); letter-spacing: -0.02em; color: var(--on-dark); }
@@ -316,8 +292,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   --cio-muted: #8b9ba4; --cio-border: #28353e; --cio-accent: #c1a77b; --cio-green: #83b6a2;
 }
 /* Match the project spotlight with CIO Atlas gold. */
-.cio-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .95), transparent 65%); }
-.cio-project::after { background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .09), transparent 55%); }
+
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cio-project::before, .cio-project::after { display: none; }
@@ -380,8 +356,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .weekcode-project .live-dot, .weekcode-project .live-dot::after { background: var(--wc-green); }
 .weekcode-project :focus-visible { outline-color: var(--wc-accent); }
 .weekcode-project .product-demo { border-color: var(--wc-border); }
-.weekcode-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(255, 161, 22, .95), transparent 65%); }
-.weekcode-project::after { background: none; }
+
+
 .weekcode-background { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; border-radius: inherit; }
 .weekcode-mark {
   display: grid; place-items: center; flex: 0 0 84px; width: 84px; height: 84px;
@@ -415,10 +391,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .weekcode-result .weekcode-run { min-height: 44px; padding-inline: 12px; font-size: 11px; gap: 12px; }
 .weekcode-editor[data-ran='true'] { border-color: #58976b; }
 .weekcode-editor[data-ran='true'] .weekcode-result > span { color: var(--wc-green); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .weekcode-project:hover .weekcode-editor, .weekcode-editor:focus-within { transform: translateY(-4px); box-shadow: 0 8px 0 #0e0e0e; }
-  .weekcode-project .product-id:hover .weekcode-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 #3d3d3d; }
-}
+
 @media (max-width: 640px) {
   .weekcode-demo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .weekcode-editor { transform: none; }
@@ -464,8 +437,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   animation: spin 10s linear infinite;
 }
 .next-core { width: 28px; height: 28px; border-radius: 8px; background: var(--cio-accent); opacity: .9; animation: breathe 2.8s var(--ease) infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes breathe { 50% { transform: scale(.72); opacity: .55; } }
+
+
 .next-body { display: grid; gap: 10px; min-width: 0; }
 .next-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .next-card h3 { font: 400 clamp(26px, 2.6vw, 34px)/1.1 var(--serif); letter-spacing: -0.015em; color: var(--cio-text); }
@@ -484,7 +457,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 }
 .next-skeleton i:nth-child(2) { width: 82%; animation-delay: .15s; }
 .next-skeleton i:nth-child(3) { width: 58%; animation-delay: .3s; }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
 .next-card[data-animation-running="false"] :is(.next-ring, .next-core, .next-status i, .next-skeleton i) { animation-play-state: paused; }
 .next-note { color: var(--cio-muted); font-size: 15px; }
 
@@ -522,17 +495,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .nav-mark { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: var(--primary); }
 
 /* ---------- CTA band ---------- */
-.cta { padding-block: clamp(64px, 8vw, 104px); }
-.cta-band {
-  border-radius: var(--r-lg); background: var(--primary); color: #141413;
-  padding: clamp(40px, 6vw, 72px);
-  display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end;
-}
-.cta-band h2 { font: 400 clamp(32px, 4vw, 52px)/1.08 var(--serif); letter-spacing: -0.022em; color: #141413; max-width: 18ch; }
-.cta-band p { margin-top: 14px; font-size: 17px; color: #2a1d17; max-width: 44ch; }
-.cta-band .btn-cream { background: #141413; color: #faf9f5; }
-.cta-band .btn-cream:hover { background: #2a2824; }
-:root[data-theme='dark'] .cta-band { background: #d9896d; }
 
 /* ---------- footer ---------- */
 .footer { background: var(--dark); color: var(--on-dark-soft); padding-block: 64px 32px; font-size: 14px; }
@@ -570,7 +532,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   .footer-grid > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .cta-band { grid-template-columns: 1fr; align-items: start; }
   .next-card { grid-template-columns: 1fr; gap: 20px; }
   .hero-head-side .lede { font-size: 16px; }
   .stepper { justify-self: stretch; }
@@ -641,17 +602,14 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .lt3d-zone { display: inline-flex; padding: 6px; margin: -6px; }
 .lt3d-scene { position: relative; display: inline-block; perspective: 420px; flex: none; }
 .lt3d { position: absolute; inset: 0; transform-style: preserve-3d; }
-.lt3d.is-idle { animation: lt3d-drift 5.6s ease-in-out infinite; }
+
 .lt3d-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .lt3d-cans { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .18)); }
 .lt3d-wave { transform-box: fill-box; transform-origin: center; }
 /* drift is applied to an inner wrapper via the translate property so it never
    fights the pointer tilt (which uses rotate) */
-@keyframes lt3d-drift {
-  0%, 100% { translate: 0 0 0; }
-  50% { translate: 0 -6px 10px; }
-}
-@media (prefers-reduced-motion: reduce) { .lt3d.is-idle { animation: none; } }
+
+
 
 /* Photo cards fade out at their edges instead of ending in a hard line, so they
    sit inside the panel (and the network behind it) rather than on top of it. */

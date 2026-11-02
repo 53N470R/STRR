@@ -1,0 +1,69 @@
+/* Decorative motion loads with its existing enhancement bundle.
+   Keep layout, palettes, native scrolling and fallback rules in styles.css. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:not(.cio-open):hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+  .btn:not(.cio-open):active { transform: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+  .btn > svg, .brand-mark, .icon-btn svg { transition: transform .35s var(--ease); }
+  .hero-actions .btn:hover > svg, .nav-cta:hover > svg { transform: translateY(4px); }
+  .product .btn:not(.btn-sm):hover > svg { transform: translate(3px, -3px); }
+  .brand:hover .brand-mark { transform: translateY(-2px); }
+  .icon-btn:hover svg { transform: rotate(8deg); }
+  .cio-project .product-id:hover .cio-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 var(--cio-border); }
+  .product .cio-open:hover { transform: none; box-shadow: 0 6px 0 var(--cio-border); }
+  .product .cio-open:active { transform: none; box-shadow: 0 2px 0 var(--cio-border); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .weekcode-project:hover .weekcode-editor, .weekcode-editor:focus-within { transform: translateY(-4px); box-shadow: 0 8px 0 #0e0e0e; }
+  .weekcode-project .product-id:hover .weekcode-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 #3d3d3d; }
+}
+
+@keyframes strr-ripple {
+  0%, 30%, 100% { transform: translateY(0); }
+  9% { transform: translateY(-2.6px); }
+  18% { transform: translateY(.3px); }
+  24% { transform: translateY(0); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes breathe { 50% { transform: scale(.72); opacity: .55; } }
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@keyframes lt3d-drift {
+  0%, 100% { translate: 0 0 0; }
+  50% { translate: 0 -6px 10px; }
+}
+
+.product::before, .product::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: var(--spot, 0); transition: opacity .4s var(--ease);
+}
+
+.product::before {
+  padding: 1px;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(217, 137, 109, .95), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+.product::after { z-index: -1; background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(204, 120, 92, .09), transparent 55%); }
+
+@media (hover: none) { .product::before, .product::after { display: none; } }
+
+.cio-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .95), transparent 65%); }
+
+.cio-project::after { background: radial-gradient(640px circle at var(--mx, 50%) var(--my, 0), rgba(193, 167, 123, .09), transparent 55%); }
+
+.weekcode-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(255, 161, 22, .95), transparent 65%); }
+
+.weekcode-project::after { background: none; }
+
+.brand-mark .cw { animation: strr-ripple 3.6s cubic-bezier(.37,0,.63,1) infinite; }
+
+@media (prefers-reduced-motion: reduce) { .brand-mark .cw { animation: none; } }
+
+.lt3d.is-idle { animation: lt3d-drift 5.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { .lt3d.is-idle { animation: none; } }

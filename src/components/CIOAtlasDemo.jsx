@@ -44,8 +44,8 @@ export default function CIOAtlasDemo() {
         scene.current = createAtlasScene(stage.current, settings.current, fail)
         scene.current.update(settings.current)
         setRenderer('webgl')
-      } catch { fail() }
-    }).catch(() => { if (!cancelled) fail() })
+      } catch (error) { console.warn('CIO explorer initialization failed:', error instanceof Error ? error.message : 'unknown graphics error'); fail() }
+    }).catch(error => { if (!cancelled) { console.warn('CIO explorer module failed:', error instanceof Error ? error.message : 'module unavailable'); fail() } })
     return () => { cancelled = true; scene.current?.dispose(); scene.current = null }
   }, [seen])
 

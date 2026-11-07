@@ -98,11 +98,11 @@ try {
       members: [...document.querySelectorAll('.member-slot')].map(e => getComputedStyle(e).opacity) }))
     assert.equal(result.product, '1'); assert.deepEqual(result.members, ['1', '1', '1']); assert.ok(result.heroHeight < 1200)
   })
-  await check('orbital logo stays bounded after its high-DPI canvas initializes', async page => {
+  await check('orbital logo and software fallback stay bounded at high DPI', async page => {
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
     await page.goto(url, { waitUntil: 'networkidle0' })
     await page.$eval('.cio-mark', e => e.scrollIntoView({ behavior: 'instant', block: 'center' }))
-    await page.waitForFunction(() => document.querySelector('.cio-mark').dataset.atlasReady === 'true', { timeout: 5000 })
+    await page.waitForFunction(() => ['true', 'false'].includes(document.querySelector('.cio-mark').dataset.atlasReady), { timeout: 5000 })
     const samples = await page.evaluate(async () => {
       const values = []
       for (let i = 0; i < 20; i++) {

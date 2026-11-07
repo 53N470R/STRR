@@ -10,8 +10,17 @@ async function check(name, run) {
   const context = await browser.createBrowserContext(), page = await context.newPage()
   await page.setViewport({ width: 390, height: 844 })
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }])
+  const diagnostics = []
+  page.on('console', message => { if (['error', 'warn'].includes(message.type())) diagnostics.push(message.text()) })
+  page.on('requestfailed', request => diagnostics.push(`${request.url()}: ${request.failure()?.errorText}`))
   try { await run(page); console.log('PASS', name) }
-  catch (error) { failures.push(name); console.error('FAIL', name, error.message) }
+  catch (error) {
+    failures.push(name); console.error('FAIL', name, error.message)
+    console.error('Browser diagnostics:', diagnostics.slice(-8))
+    console.error('Renderer layout:', await page.evaluate(() => ({ viewport: innerWidth, pageWidth: document.documentElement.scrollWidth,
+      logo: document.querySelector('.cio-mark')?.dataset.atlasReady, logoWidth: document.querySelector('.cio-mark')?.clientWidth,
+      demo: document.querySelector('.atlas-demo')?.dataset.renderer, canvas: !!document.querySelector('.atlas-stage canvas') })).catch(() => null))
+  }
   finally { await context.close() }
 }
 async function block(page, regex) {

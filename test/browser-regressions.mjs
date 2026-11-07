@@ -89,6 +89,24 @@ try {
       members: [...document.querySelectorAll('.member-slot')].map(e => getComputedStyle(e).opacity) }))
     assert.equal(result.product, '1'); assert.deepEqual(result.members, ['1', '1', '1']); assert.ok(result.heroHeight < 1200)
   })
+  await check('orbital logo stays bounded after its high-DPI canvas initializes', async page => {
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
+    await page.goto(url, { waitUntil: 'networkidle0' })
+    await page.$eval('.cio-mark', e => e.scrollIntoView({ behavior: 'instant', block: 'center' }))
+    await page.waitForFunction(() => document.querySelector('.cio-mark').dataset.atlasReady === 'true', { timeout: 5000 })
+    const samples = await page.evaluate(async () => {
+      const values = []
+      for (let i = 0; i < 20; i++) {
+        await new Promise(requestAnimationFrame)
+        values.push({ width: document.querySelector('.cio-mark').getBoundingClientRect().width,
+          overflow: document.documentElement.scrollWidth > innerWidth + 1 })
+      }
+      return values
+    })
+    assert.ok(samples.every(sample => sample.width <= 90 && !sample.overflow), 'A logo canvas must never inflate its card or the page')
+    await page.focus('.cio-mark'); await page.keyboard.press('Enter')
+    assert.equal(await page.$eval('.cio-open', e => e.href), 'https://cio.strr.tech/')
+  })
   await check('CIO 3D model reacts to drag and lenses, settles at idle and respects reduced motion', async page => {
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
     const errors = []; page.on('pageerror', error => errors.push(error.message))

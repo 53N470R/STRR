@@ -13,5 +13,5 @@ export default function AtlasLogo(){
   observer.observe(element)
   return()=>{stopped=true;observer.disconnect();cleanup?.()}
  },[])
- return <span className="cio-mark atlas-live-mark" ref={host} role="img" aria-label="CIO Atlas metallic orbital A logo"><img src="/projects/cio-atlas-mark.svg" alt="" draggable="false" /></span>
+ return <button type="button" className="cio-mark atlas-live-mark" ref={host} aria-label="Energize the CIO Atlas 3D logo. Drag to rotate."><img src="/projects/cio-atlas-mark.svg" alt="" draggable="false" /></button>
 }

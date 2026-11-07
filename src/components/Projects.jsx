@@ -1,3 +1,4 @@
+import AtlasLogo from './AtlasLogo.jsx'
 import * as motion from 'motion/react-m'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { cioAtlas, weekcode, letitsync as p } from '../data.js'
@@ -67,7 +68,7 @@ export default function Projects() {
         <motion.article className="product cio-project" {...reveal} aria-labelledby="cio-title" onPointerMove={spot} onPointerLeave={clearSpot}>
           <div className="sync-project-head">
             <div className="product-id">
-              <span className="cio-mark" aria-hidden="true">CIO</span>
+              <AtlasLogo />
               <div><h3 id="cio-title">{cioAtlas.name}</h3><span className="product-status mono"><span className="live-dot" aria-hidden="true" /> CIO is live</span></div>
             </div>
             <a className="btn cio-open" href={cioAtlas.url} target="_blank" rel="noopener noreferrer">

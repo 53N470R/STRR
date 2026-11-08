@@ -101,6 +101,8 @@ try {
   await check('orbital logo and software fallback stay bounded at high DPI', async page => {
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
     await page.goto(url, { waitUntil: 'networkidle0' })
+    // Finish primary hero initialization before timing the secondary renderer.
+    await page.waitForSelector('.hero-pause')
     await page.$eval('.cio-mark', e => e.scrollIntoView({ behavior: 'instant', block: 'center' }))
     await page.waitForFunction(() => ['true', 'false'].includes(document.querySelector('.cio-mark').dataset.atlasReady), { timeout: 5000 })
     const samples = await page.evaluate(async () => {
@@ -120,6 +122,8 @@ try {
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
     const errors = []; page.on('pageerror', error => errors.push(error.message))
     await page.goto(url, { waitUntil: 'networkidle0' })
+    // Finish primary hero initialization before timing the secondary renderer.
+    await page.waitForSelector('.hero-pause')
     assert.equal(await page.$('.atlas-stage canvas'), null, 'Optional CIO renderer must wait until its card is visible')
     await page.$eval('.atlas-demo', e => e.scrollIntoView({ behavior: 'instant', block: 'center' }))
     await page.waitForFunction(() => document.querySelector('.atlas-demo').dataset.renderer === 'webgl', { timeout: 5000 })

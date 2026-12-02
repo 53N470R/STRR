@@ -15,11 +15,12 @@ export const LETITSYNC_URL = 'https://letitsync.strr.tech'
 export const team = [
   { name: 'Jayesh', role: 'Founder', email: 'jayesh', github: 'https://github.com/53N470R', linkedin: 'https://in.linkedin.com/in/jayesh-seervi', photo: './team/jayesh.webp', photoPos: '49% 50%' },
   { name: 'Manas', role: 'Co-founder', email: 'manas', github: 'https://github.com/manasbillore', linkedin: 'https://in.linkedin.com/in/manas-billore-912b5b384', photo: './team/manas.webp' },
-  { name: 'Kushal', role: '“Mbappe Special”', github: '', linkedin: '', photo: './team/kushal.webp', photoPos: '52% 24%' },
+  { name: 'Kushal', role: 'Project Contributor', email: 'kushal@strr.tech', github: 'https://github.com/nanurikushal', linkedin: 'https://www.linkedin.com/in/kushal-nanuri-b07a50452/', photo: './team/kushal-dec-2026.png', photoCrop: '100 480 400 600' },
 ]
 
 export const letitsync = {
   name: 'LetItSync',
+  contributors: ['Jayesh', 'Manas'],
   host: 'letitsync.strr.tech',
   url: LETITSYNC_URL,
   shots: { light: './projects/letitsync-light.webp', dark: './projects/letitsync-dark.webp' },
@@ -34,6 +35,7 @@ export const letitsync = {
 
 export const cioAtlas = {
   name: 'CIO Atlas',
+  contributors: ['Jayesh'],
   host: 'cio.strr.tech',
   url: 'https://cio.strr.tech',
   blurb: 'Investment intelligence across institutional capital, strategic sectors and global markets.',
@@ -46,7 +48,16 @@ export const cioAtlas = {
 
 export const weekcode = {
   name: 'WeekCode',
+  contributors: ['Manas'],
   host: 'weekcode.onrender.com',
   url: 'https://weekcode.onrender.com',
   blurb: 'A focused place for students to solve weekly coding challenges.',
+}
+
+export const earthOS = {
+  name: 'EarthOS',
+  host: 'earthos.strr.tech',
+  url: 'https://earthos.strr.tech',
+  contributors: ['Kushal'],
+  blurb: 'Explore our planet through an interactive globe, local weather, natural events and climate scenarios.',
 }

@@ -78,7 +78,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 
 .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
 .mono { font-family: var(--mono); font-size: 13px; }
-.serif { font-family: var(--serif); }
 
 .display-xl, .display-lg, .display-md, .display-sm {
   font-family: var(--serif); font-weight: 400; color: var(--ink);
@@ -87,7 +86,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .display-xl { font-size: clamp(48px, 6.4vw, 88px); line-height: 1.04; letter-spacing: -0.028em; }
 .display-lg { font-size: clamp(36px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.022em; }
 .display-md { font-size: clamp(28px, 3vw, 40px); line-height: 1.14; letter-spacing: -0.016em; }
-.display-sm { font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -0.01em; }
 .lede { font-size: 18px; line-height: 1.55; color: var(--body); max-width: 52ch; }
 
 .skip {
@@ -109,12 +107,8 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--primary-fill); color: var(--on-primary); }
 .btn-primary:hover { background: var(--primary-fill-press); }
-.btn-secondary { background: var(--canvas); color: var(--ink); border-color: var(--hairline); }
-.btn-secondary:hover { border-color: var(--muted-soft); }
 .btn-on-dark { background: var(--dark-elevated); color: var(--on-dark); }
 .btn-on-dark:hover { background: #2f2c28; }
-.btn-cream { background: var(--on-dark); color: #141413; }
-.btn-cream:hover { background: #ffffff; }
 .btn-sm { height: 40px; padding: 0 14px; font-size: 14px; }
 .btn svg { flex: none; }
 
@@ -255,7 +249,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .manifesto { padding-block: clamp(96px, 14vw, 180px); }
 .manifesto-text { max-width: 26ch; font-size: clamp(30px, 4vw, 54px); line-height: 1.16; letter-spacing: -0.02em; }
 .manifesto-text .mw { color: var(--ink); }
-.manifesto-sign { margin-top: 40px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
 
 /* ---------- projects ---------- */
 .section { padding-block: clamp(80px, 10vw, 128px); }
@@ -276,9 +269,13 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .product-id { gap: 18px; }
 .product h3 { font: 400 clamp(32px, 3.4vw, 44px)/1.05 var(--serif); letter-spacing: -0.02em; color: var(--on-dark); }
 .product-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--on-dark-soft); margin-top: 6px; }
-.product-blurb { font-size: 18px; color: var(--on-dark); opacity: .88; max-width: 44ch; }
 
 .product-demo { margin-top: clamp(32px, 4vw, 48px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--dark-line); }
+.project-contributors { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); font: 500 13px/1.6 var(--sans); }
+.project-contributors > span { font-weight: 400; opacity: .75; }
+.earth-project { margin-top: 32px; background: #101610; color: #a3b9b5; }
+.earth-project h3 { color: #e0e9e6; }
+.earth-project .btn { background: #174957; color: #e0f1f3; }
 /* CIO Atlas keeps its own slate, stone and gold palette inside this card. */
 .next-card {
   --cio-bg: #f3f3ef; --cio-panel: #fcfcf9; --cio-text: #1b2a32;
@@ -517,7 +514,6 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .wm-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-top: .08em; }
 .wm-mask > span { display: inline-block; }
 .wm-dot { color: var(--primary); }
-.btn-lg { height: 52px; padding: 0 26px; font-size: 16px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
@@ -574,7 +570,7 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 .member.has-photo::before { z-index: 1; }
 .member.has-photo .member-body { position: relative; z-index: 2; }
 .member.has-photo .member-name { color: #faf9f5; }
-.member.has-photo .member-link { color: #faf9f5; border-color: rgba(250, 249, 245, .28); background: rgba(20, 20, 19, .35); backdrop-filter: blur(6px); }
+.member.has-photo .member-link { color: #faf9f5; border-color: rgba(250, 249, 245, .28); background: rgba(20, 20, 19, .35); }
 .member.has-photo .member-link:hover { background: rgba(20, 20, 19, .6); border-color: rgba(250, 249, 245, .5); }
 .member.has-photo .member-soon { color: rgba(250, 249, 245, .78); }
 .member-id { display: grid; gap: 8px; }
@@ -681,6 +677,9 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   mask-composite: intersect;
 }
 .member.has-photo .member-body { background: #141413; padding: 16px; border-radius: var(--r-lg); }
+
+/* Match the brighter supplied portrait to the other team photos. */
+svg.member-photo img { filter: brightness(.72) sepia(.08) saturate(.85); }
 
 /* email line on a team card */
 .member-mail {

@@ -1,0 +1,67 @@
+/* EarthOS brand palette, retained in both STRR themes. */
+.earth-card-background { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; border-radius: inherit; }
+.earth-project {
+  --earth-bg: #101610; --earth-muted: #a3b9b5; --earth-accent: #70b7c8;
+  --earth-panel: #192820; --earth-cyan: #174957; --earth-hover: #205c6b; --earth-on-cyan: #e0f1f3;
+  --earth-ink: #e0e9e6; --earth-line: #2a3d37;
+  border: 1px solid var(--earth-line);
+}
+.earth-project h3 { color: var(--earth-ink); }
+.earth-project h3 span { font-family: var(--sans); font-size: .78em; font-weight: 400; }
+.earth-project .product-status { color: var(--earth-muted); }
+.earth-project .product-demo { border-color: var(--earth-line); }
+.earth-project::before, .earth-project::after { display: none; }
+.earth-project :focus-visible { outline-color: var(--earth-accent); }
+.earth-mark { width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center; border: 1px solid var(--earth-line); border-radius: var(--r-md); background: var(--earth-panel); perspective: 400px; }
+.earth-open { background: var(--earth-cyan); color: var(--earth-on-cyan); border-color: var(--earth-cyan); }
+.earth-project .earth-open:hover { background: var(--earth-hover); color: var(--earth-on-cyan); }
+.earth-demo { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 32px; align-items: center; }
+.earth-copy { display: grid; gap: 20px; }
+.earth-eyebrow { color: var(--earth-accent); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; }
+.earth-intro { color: var(--earth-ink); font-size: 18px; line-height: 1.6; max-width: 36ch; }
+.earth-views { display: flex; flex-wrap: wrap; gap: 6px; }
+.earth-views button, .earth-pause { min-height: 44px; border: 1px solid var(--earth-line); border-radius: 6px; padding: 0 14px; font: 500 13px var(--sans); color: var(--earth-muted); background: transparent; cursor: pointer; transition: background .2s, color .2s; }
+.earth-views button:hover { background: var(--earth-panel); }
+.earth-views button[aria-pressed='true'] { background: var(--earth-cyan); color: var(--earth-on-cyan); border-color: var(--earth-cyan); }
+.earth-detail { color: var(--earth-muted); font-size: 13px; line-height: 1.6; min-height: 4.8em; max-width: 44ch; }
+.earth-planet { min-width: 0; margin: 0; }
+.earth-planet canvas { display: block; width: 100%; height: clamp(240px,26vw,320px); }
+.earth-planet figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--earth-line); padding-top: 12px; color: var(--earth-muted); }
+.earth-pause { border-color: transparent; font-size: 11px; padding-inline: 8px; }
+.earth-pause:hover { background: var(--earth-panel); }
+.earth-pause:disabled { opacity: .55; cursor: default; }
+@media (max-width: 640px) {
+  .earth-demo { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .earth-copy { gap: 16px; }
+  .earth-detail { min-height: 0; }
+  .earth-planet canvas { height: 250px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .earth-views button, .earth-pause { transition: none; }
+}
+
+/* Actual texture-mapped spheres, with native wheel and touch scrolling retained. */
+.earth-layers-demo { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; }
+.earth-layers-demo .earth-intro { font: 400 clamp(26px,3vw,38px)/1.15 var(--serif); }
+.earth-layer-caption { min-height: 1.6em; font-size: 14px; color: var(--earth-muted); }
+.earth-layer-stack { user-select: none; -webkit-user-select: none; margin: 0; min-width: 0; text-align: center; }
+.earth-layer-planes { height: 300px; position: relative; perspective: 900px; isolation: isolate; }
+.earth-layer-plane { padding: 0; cursor: pointer; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; position: absolute; width: 190px; height: 115px; left: calc(50% - 95px); top: calc(16px + var(--layer-index) * 44px); z-index: calc(4 - var(--layer-index)); border: 1px solid #375c60; border-radius: 10px; background: #122926; transform: rotateX(48deg) rotateZ(-24deg); transition: transform .6s var(--ease), background-color .4s, border-color .4s, opacity .4s; opacity: .8; overflow: hidden; }
+.earth-layer-plane:focus-visible { outline: 2px solid var(--earth-accent); outline-offset: 4px; }
+.earth-layer-plane[data-selected='true'] { transform: translateY(-6px) rotateX(48deg) rotateZ(-24deg); background: #174957; border-color: #90d9e6; opacity: 1; box-shadow: 0 10px 18px #0004; }
+.earth-plane-grid { position: absolute; inset: 0; background-image: linear-gradient(#70b7c81a 1px,transparent 1px),linear-gradient(90deg,#70b7c81a 1px,transparent 1px); background-size: 20px 20px; }
+.earth-plane-symbol { position: absolute; inset: 12px 0 0; font-size: 65px; color: #92d0d2; }
+.earth-plane-label { position: absolute; bottom: 9px; left: 12px; font-size: 10px; color: #d7eded; }
+.layer-plates .earth-plane-symbol { font-size: 100px; line-height: 1; }
+.layer-night { background: #0b1822; }
+.layer-events .earth-plane-symbol { color: #d4b88c; }
+.earth-layer-stack figcaption { font-size: 11px; color: var(--earth-accent); }
+@media (max-width:640px) { .earth-layers-demo { grid-template-columns: 1fr; gap: 12px; } .earth-layer-planes { height: 280px; } }
+@media (prefers-reduced-motion: reduce) { .earth-layer-plane { transition: none; } }
+.earth-globe { position: relative; width: 100%; height: clamp(240px,26vw,320px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.earth-globe[data-dragging='true'] { cursor: grabbing; }
+.earth-globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.earth-mark .earth-globe { width: 76px; height: 76px; }
+.earth-globe-fallback { position: absolute; width: auto; height: 82%; aspect-ratio: 1; top: 9%; left: 50%; transform: translateX(-50%); object-fit: cover; border-radius: 50%; box-shadow: inset -12px -4px 20px #07131d; pointer-events: none; }
+.earth-globe[data-renderer='webgl'] > .earth-globe-fallback { visibility: hidden; }
+@media (max-width: 640px) { .earth-planet .earth-globe { height: 250px; } }

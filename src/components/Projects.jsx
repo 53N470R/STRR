@@ -1,7 +1,10 @@
 import AtlasLogo from './AtlasLogo.jsx'
 import * as motion from 'motion/react-m'
 import { ArrowUpRight } from '@phosphor-icons/react'
-import { cioAtlas, weekcode, letitsync as p } from '../data.js'
+import { cioAtlas, weekcode, earthOS, letitsync as p } from '../data.js'
+import EarthOSDemo, { EarthMark } from './EarthOSDemo.jsx'
+import EarthOSBackground from './EarthOSBackground.jsx'
+import ProjectContributors from './ProjectContributors.jsx'
 import SyncDemo from './SyncDemo.jsx'
 import NextProject from './NextProject.jsx'
 import LogoTile3D from './LogoTile3D.jsx'
@@ -63,6 +66,7 @@ export default function Projects() {
             </a>
           </div>
           <div className="product-demo"><SyncDemo /></div>
+          <ProjectContributors names={p.contributors} />
         </motion.article>
 
         <motion.article className="product cio-project" {...reveal} aria-labelledby="cio-title" onPointerMove={spot} onPointerLeave={clearSpot}>
@@ -76,6 +80,7 @@ export default function Projects() {
             </a>
           </div>
           <div className="product-demo"><CIOAtlasDemo /></div>
+          <ProjectContributors names={cioAtlas.contributors} />
         </motion.article>
 
         <motion.article className="product weekcode-project" {...reveal} aria-labelledby="weekcode-title" onPointerMove={spot} onPointerLeave={clearSpot}>
@@ -90,6 +95,20 @@ export default function Projects() {
             </a>
           </div>
           <div className="product-demo"><WeekCodeDemo /></div>
+          <ProjectContributors names={weekcode.contributors} />
+        </motion.article>
+
+        <motion.article id="earthos" className="product earth-project" {...reveal} aria-labelledby="earthos-title" onPointerMove={spot} onPointerLeave={clearSpot}>
+          <EarthOSBackground />
+          <div className="sync-project-head">
+            <div className="product-id">
+              <span className="earth-mark"><EarthMark /></span>
+              <div><h3 id="earthos-title">Earth<span>OS</span></h3><span className="product-status mono">{earthOS.host}</span></div>
+            </div>
+            <a className="btn earth-open" href={earthOS.url} target="_blank" rel="noopener noreferrer">Open EarthOS <ArrowUpRight size={16} weight="bold" aria-hidden="true" /></a>
+          </div>
+          <div className="product-demo"><EarthOSDemo /></div>
+          <ProjectContributors names={earthOS.contributors} />
         </motion.article>
 
         <NextProject />

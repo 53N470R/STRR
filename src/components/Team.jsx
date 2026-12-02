@@ -30,7 +30,7 @@ function Member({ m, i }) {
   function reset() { px.set(0); py.set(0) }
 
   // Put together only in the browser, when the card is drawn.
-  const email = m.email ? [m.email, MAIL_DOMAIN].join('@') : ''
+  const email = m.email ? (m.email.includes('@') ? m.email : [m.email, MAIL_DOMAIN].join('@')) : ''
 
   const links = [
     m.github && { href: m.github, label: `${m.name} on GitHub`, Icon: GithubLogo, text: 'GitHub' },
@@ -54,7 +54,16 @@ function Member({ m, i }) {
     >
       {m.photo ? (
         <>
-          <motion.img className="member-photo" src={m.photo} alt={`Portrait of ${m.name}`} width="1080" height="1080" loading="lazy" style={{ x: photoX, y: photoY, objectPosition: m.photoPos }} />
+          {m.photoCrop ? (
+            <motion.svg className="member-photo" viewBox={m.photoCrop} preserveAspectRatio="xMidYMin meet" role="img" aria-label={`Portrait of ${m.name}`} style={{ x: photoX, y: photoY }}>
+              {/* Frame the supplied photo without modifying its pixels. */}
+              <foreignObject x="0" y="0" width="960" height="1280">
+                <img src={m.photo} alt="" width="960" height="1280" loading="lazy" style={{ width: '100%', height: '100%', maxWidth: 'none' }} />
+              </foreignObject>
+            </motion.svg>
+          ) : (
+            <motion.img className="member-photo" src={m.photo} alt={`Portrait of ${m.name}`} width="1080" height="1080" loading="lazy" style={{ x: photoX, y: photoY, objectPosition: m.photoPos }} />
+          )}
           <span className="member-shade" aria-hidden="true" />
         </>
       ) : (

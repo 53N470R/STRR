@@ -1,0 +1,2 @@
+Earth surface imagery source: https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg
+Distributed with the Three.js examples; used locally as a globe texture.

@@ -4,7 +4,7 @@ import { useInView } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
 import Brand from './Brand.jsx'
 import { SURFACE_EASE } from './motionPresets.js'
-import { CONTACT_EMAIL, LETITSYNC_URL, cioAtlas, weekcode } from '../data.js'
+import { CONTACT_EMAIL, LETITSYNC_URL, cioAtlas, weekcode, earthOS } from '../data.js'
 
 const WORD = 'strr.tech'
 
@@ -47,6 +47,7 @@ export default function Footer() {
               <li><a href={LETITSYNC_URL} target="_blank" rel="noopener noreferrer">LetItSync</a></li>
               <li><a href={cioAtlas.url} target="_blank" rel="noopener noreferrer">{cioAtlas.name}</a></li>
               <li><a href={weekcode.url} target="_blank" rel="noopener noreferrer">{weekcode.name}</a></li>
+              <li><a href={earthOS.url} target="_blank" rel="noopener noreferrer">{earthOS.name}</a></li>
             </ul>
           </div>
           <div>

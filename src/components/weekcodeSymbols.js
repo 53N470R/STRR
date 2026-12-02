@@ -1,19 +1,47 @@
 // Adapted from WeekCode's floatingSymbols background. Coordinates and listeners
 // belong to this card; no account data, app scripts or external requests are used.
-export function createWeekCodeSymbols(canvas) {
+export function createWeekCodeSymbols(canvas, emissionCanvas) {
   const g = canvas.getContext('2d')
   if (!g) return null
+  const ink = emissionCanvas?.getContext('2d') || g
   const card = canvas.closest('.weekcode-project')
+  const mark = card.querySelector('.weekcode-mark')
   const glyphs = ['{', '}', '<', '>', '(', ')', '[', ']', ':', '=', '#', '+']
   let w = 0, h = 0, ratio = 0, parts = [], frameId = 0, last = null
   let visible = false, reduced = false, disposed = false
   let mx = -999, my = -999
+  let sparks = [], hovering = false, elapsed = 0, nextIdle = 4, emission = 0, hoverAge = 0
+  let origin = { x: 0, y: 0 }
+
+  function measureOrigin() {
+    if (!mark) return
+    const box = canvas.getBoundingClientRect(), logo = mark.getBoundingClientRect()
+    origin = { x: logo.left - box.left + logo.width / 2, y: logo.top - box.top + logo.height / 2 }
+  }
+
+  function emit(count) {
+    if (reduced || !visible || document.hidden || !mark) return
+    for (let i = 0; i < count && sparks.length < 64; i++) {
+      const angle = Math.random() * Math.PI * 2
+      const buildup = Math.min(hoverAge / 1.5, 1)
+      const speed = .8 + 3.2 * buildup * buildup * (3 - 2 * buildup)
+      sparks.push({ x: origin.x, y: origin.y, angle, radius: 2 + Math.random() * 4, speed, travel: 0, age: 0, life: 1.8 + Math.random() * .8,
+        size: 12 + Math.random() * 7, s: glyphs[Math.floor(Math.random() * glyphs.length)] })
+    }
+  }
+
+  function enter(e) {
+    if (e.pointerType === 'touch' || reduced) return
+    measureOrigin(); hovering = true; hoverAge = 0; emission = 0; emit(5); draw()
+  }
+  function exit() { hovering = false; hoverAge = 0; emission = 0 }
 
   function draw(dt = 0) {
     const step = dt * 60
     const positionBlend = -Math.expm1(-8 * dt)
     const colorBlend = -Math.expm1(-10 * dt)
     g.clearRect(0, 0, w, h)
+    if (ink !== g) ink.clearRect(0, 0, w, h)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     for (const p of parts) {
@@ -36,6 +64,34 @@ export function createWeekCodeSymbols(canvas) {
       g.fillText(p.s, p.x + p.ox, p.y + p.oy)
     }
     g.globalAlpha = 1
+    elapsed += dt
+    if (hovering) {
+      hoverAge += dt
+      const progress = Math.min(hoverAge / 1.5, 1)
+      const buildup = progress * progress * (3 - 2 * progress)
+      emission += dt * (3 + 29 * buildup)
+      const count = Math.floor(emission)
+      if (count) { emission -= count; emit(count) }
+    } else if (elapsed >= nextIdle) {
+      measureOrigin(); emit(8); nextIdle = elapsed + 6 + Math.random() * 3
+    }
+    ink.textAlign = 'center'
+    ink.textBaseline = 'middle'
+    sparks = sparks.filter(p => p.age < p.life)
+    for (const p of sparks) {
+      p.age += dt
+      p.travel += dt * p.speed
+      const ease = 1 - Math.exp(-p.travel)
+      const radius = p.radius + (105 - p.radius) * ease
+      p.x = origin.x + Math.cos(p.angle) * radius
+      p.y = origin.y + Math.sin(p.angle) * radius - p.age * 8
+      const progress = Math.min(p.age / p.life, 1)
+      ink.globalAlpha = (1 - progress) * .62
+      ink.fillStyle = '#ffa116'; ink.font = `${p.size}px Menlo, Consolas, monospace`
+      ink.fillText(p.s, p.x, p.y)
+    }
+    g.globalAlpha = 1
+    ink.globalAlpha = 1
   }
 
   function loop(now) {
@@ -62,12 +118,17 @@ export function createWeekCodeSymbols(canvas) {
     w = width; h = height; ratio = dpr
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
     g.setTransform(ratio, 0, 0, ratio, 0, 0)
+    if (emissionCanvas && ink !== g) {
+      emissionCanvas.width = canvas.width; emissionCanvas.height = canvas.height
+      ink.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
     const count = Math.min(160, Math.round(w * h / 9000))
     parts = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * w, y: Math.random() * h, ox: 0, oy: 0, heat: 0,
       v: .15 + Math.random() * .35, z: .5 + Math.random() * .9, s: glyphs[i % glyphs.length],
     }))
     draw()
+    measureOrigin()
   }
 
   function pointer(event) {
@@ -80,6 +141,8 @@ export function createWeekCodeSymbols(canvas) {
   observer.observe(canvas)
   card.addEventListener('pointermove', pointer, { passive: true })
   card.addEventListener('pointerleave', leave)
+  mark?.addEventListener('pointerenter', enter, { passive: true })
+  mark?.addEventListener('pointerleave', exit)
   document.addEventListener('visibilitychange', schedule)
   resize()
 
@@ -87,6 +150,7 @@ export function createWeekCodeSymbols(canvas) {
     update(settings) {
       visible = settings.visible; reduced = settings.reduced
       if (reduced) {
+        sparks = []; hovering = false; hoverAge = 0; emission = 0
         leave()
         for (const p of parts) { p.ox = 0; p.oy = 0; p.heat = 0 }
         draw()
@@ -99,6 +163,8 @@ export function createWeekCodeSymbols(canvas) {
       observer.disconnect()
       card.removeEventListener('pointermove', pointer)
       card.removeEventListener('pointerleave', leave)
+      mark?.removeEventListener('pointerenter', enter)
+      mark?.removeEventListener('pointerleave', exit)
       document.removeEventListener('visibilitychange', schedule)
     },
   }

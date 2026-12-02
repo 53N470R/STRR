@@ -10,7 +10,8 @@
 .earth-project h3 span { font-family: var(--sans); font-size: .78em; font-weight: 400; }
 .earth-project .product-status { color: var(--earth-muted); }
 .earth-project .product-demo { border-color: var(--earth-line); }
-.earth-project::before, .earth-project::after { display: none; }
+.earth-project::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0), rgba(112, 183, 200, .95), transparent 65%); }
+.earth-project::after { display: none; }
 .earth-project :focus-visible { outline-color: var(--earth-accent); }
 .earth-mark { width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center; border: 1px solid var(--earth-line); border-radius: var(--r-md); background: var(--earth-panel); perspective: 400px; }
 .earth-open { background: var(--earth-cyan); color: var(--earth-on-cyan); border-color: var(--earth-cyan); }
@@ -37,6 +38,7 @@
   .earth-planet canvas { height: 250px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .earth-project::before { display: none; }
   .earth-views button, .earth-pause { transition: none; }
 }
 

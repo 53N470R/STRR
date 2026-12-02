@@ -90,7 +90,7 @@ test('project cards keep the sync illustration, remove the retired phone/feature
     assert.ok(!projects.includes(removed), `Retired project content remains: ${removed}`)
   }
   assert.equal((projects.match(/class="sd-row"/g) || []).length, 3)
-  assert.ok(projects.includes('lt3d-zone') && projects.includes('Open LetItSync'))
+  assert.ok(projects.includes('loki-logo') && projects.includes('aria-label="Loki holding branching timelines"') && projects.includes('Open LetItSync'))
   for (const visible of ['CIO is live', 'Institutional capital', 'Strategic sectors', 'Global markets', 'Explore CIO Atlas', 'Select a lens to explore']) {
     assert.ok(projects.includes(visible), `Missing CIO card content: ${visible}`)
   }

@@ -7,7 +7,7 @@ import EarthOSBackground from './EarthOSBackground.jsx'
 import ProjectContributors from './ProjectContributors.jsx'
 import SyncDemo from './SyncDemo.jsx'
 import NextProject from './NextProject.jsx'
-import LogoTile3D from './LogoTile3D.jsx'
+import LokiLogo from './LokiLogo.jsx'
 import CIOAtlasDemo from './CIOAtlasDemo.jsx'
 import WeekCodeDemo, { WeekCodeMark } from './WeekCodeDemo.jsx'
 import WeekCodeBackground from './WeekCodeBackground.jsx'
@@ -58,7 +58,7 @@ export default function Projects() {
         <motion.article className="product sync-project" {...reveal} aria-labelledby="lis-title" onPointerMove={spot} onPointerLeave={clearSpot}>
           <div className="sync-project-head">
             <div className="product-id">
-              <LogoTile3D size={84} />
+              <LokiLogo />
               <div><h3 id="lis-title">{p.name}</h3><ProjectAvailability /></div>
             </div>
             <a className="btn btn-primary" href={p.url} target="_blank" rel="noopener noreferrer">

@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
 import { useReducedMotion } from '../useReducedMotion.js'
-import './lokiLogo.css'
 
 // Layered vector sculpture: no text or raster blur at small sizes.
 export default function LokiLogo() {

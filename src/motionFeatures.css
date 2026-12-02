@@ -69,3 +69,12 @@
 @media (prefers-reduced-motion: reduce) { .lt3d.is-idle { animation: none; } }
 
 .weekcode-emissions { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; border-radius: inherit; }
+
+/* LetItSync icon in 3D (LogoTile3D.jsx) */
+.lt3d-zone { display: inline-flex; padding: 6px; margin: -6px; }
+.lt3d-scene { position: relative; display: inline-block; perspective: 420px; flex: none; }
+.lt3d { position: absolute; inset: 0; transform-style: preserve-3d; }
+
+.lt3d-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.lt3d-cans { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .18)); }
+.lt3d-wave { transform-box: fill-box; transform-origin: center; }

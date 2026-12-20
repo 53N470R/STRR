@@ -35,20 +35,20 @@ export default function LokiLogo() {
       started = performance.now()
       frame = requestAnimationFrame(tick)
     }
-    el.addEventListener('pointerenter', enter)
-    el.addEventListener('pointerleave', reset)
+    el.addEventListener('lokistart', enter)
+    el.addEventListener('lokistop', reset)
     document.addEventListener('visibilitychange', reset)
     return () => {
       reset()
-      el.removeEventListener('pointerenter', enter)
-      el.removeEventListener('pointerleave', reset)
+      el.removeEventListener('lokistart', enter)
+      el.removeEventListener('lokistop', reset)
       document.removeEventListener('visibilitychange', reset)
     }
   }, [reduce])
   useEffect(() => {
     const el = ref.current
     let visible = false
-    const update = () => { el.dataset.running = String(visible && !document.hidden && !reduce) }
+    const update = () => { el.dataset.running = String(visible && !document.hidden && !reduce); el.dispatchEvent(new Event(el.dataset.running === 'true' ? 'lokistart' : 'lokistop')) }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update() })
     observer.observe(el)
     document.addEventListener('visibilitychange', update)
@@ -68,7 +68,7 @@ export default function LokiLogo() {
       const sway = new DOMMatrix(getComputedStyle(el.querySelector('.loki-sway-group')).transform)
       const units = 300 / el.clientWidth
       const hand = side => {
-        const local = new DOMPoint((side === 'left' ? 71 : 229) - 150, 138 - 174).matrixTransform(effort)
+        const local = new DOMPoint((side === 'left' ? 73 : 229) - 150, (side === 'left' ? 143 : 132) - 174).matrixTransform(effort)
         return {
           x: (local.x + sway.e) * projected.a + 150 + projected.e * units,
           y: (local.y + 174 - 150 + sway.f) * projected.d + 150 + projected.f * units,
@@ -90,9 +90,9 @@ export default function LokiLogo() {
     const start = () => { if (!frame && !reduce) frame = requestAnimationFrame(draw) }
     const enter = e => { if (e.pointerType !== 'touch') { hovered = true; start() } }
     const leave = () => { hovered = false; until = performance.now() + 700; start() }
-    el.addEventListener('pointerenter', enter)
-    el.addEventListener('pointerleave', leave)
-    return () => { cancelAnimationFrame(frame); el.removeEventListener('pointerenter', enter); el.removeEventListener('pointerleave', leave) }
+    el.addEventListener('lokistart', enter)
+    el.addEventListener('lokistop', leave)
+    return () => { cancelAnimationFrame(frame); el.removeEventListener('lokistart', enter); el.removeEventListener('lokistop', leave) }
   }, [reduce])
   const branches = Array.from({ length: 9 }, (_, i) => {
     const x = -25 + i * 43.75
@@ -132,41 +132,14 @@ export default function LokiLogo() {
         </svg>
         <span className="loki-projection">
         <svg className="loki-figure" viewBox="0 0 300 300">
-          <defs>
-            <linearGradient id={`${id}-white`} x1="0" x2="1"><stop stopColor="#a7a5a2"/><stop offset=".4" stopColor="#fffaf1"/><stop offset=".65" stopColor="#e9e6df"/><stop offset="1" stopColor="#92908d"/></linearGradient>
-            <linearGradient id={`${id}-robe`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fffaf1"/><stop offset=".45" stopColor="#d1cec7"/><stop offset="1" stopColor="#55504d"/></linearGradient>
-            <linearGradient id={`${id}-orange`}><stop stopColor="#a82f15"/><stop offset=".5" stopColor="#ff956d"/><stop offset="1" stopColor="#ff6a3d"/></linearGradient>
-          </defs>
-          {/* The seated figure and throne share one effort transform. */}
-          <g className="loki-sway-group">
-          <g className="loki-effort-group">
-          <g className="loki-throne">
-            <path d="M108 169 L108 73 121 61 132 77 150 51 168 77 179 61 192 73 192 169Z" fill="#44433f" stroke="#ff996f" strokeWidth="2"/>
-            <path d="M117 163 L117 83 129 89 150 65 171 89 183 83 183 163Z" fill="#252b28" stroke="#87877b" strokeWidth="1.5"/>
-            <path d="M105 162 L195 162 202 204 98 204Z" fill={`url(#${id}-robe)`} stroke="#b7b4aa" strokeWidth="1.5"/>
-            <path d="M96 151 L108 151 115 209 103 245 93 245 100 204Z M192 151 L204 151 200 204 207 245 197 245 185 209Z" fill={`url(#${id}-white)`} stroke="#88877e" strokeWidth="1"/>
-            <path d="M88 148 L115 148 118 158 86 158Z M185 148 L212 148 214 158 182 158Z" fill={`url(#${id}-orange)`}/>
-            <path d="M95 202 L205 202 201 214 99 214Z" fill="#ff895d"/>
-            <path d="M85 260 L215 260 225 274 75 274Z" fill={`url(#${id}-robe)`} stroke="#aaa69c" strokeWidth="1.5"/>
-            <path d="M75 274 L225 274 225 280 75 280Z" fill="#ff6a3d"/>
-          </g>
-          <g className="loki-person">
-          <path d="M122 122 L116 192 109 249 126 254 143 208 157 208 174 254 191 249 184 192 178 122Z" fill="#ff6a3d" opacity=".3"/>
-          <path d="M122 131 L117 176 Q117 191 133 198 L166 198 Q183 191 183 176 L178 131Z" fill={`url(#${id}-robe)`}/>
-          <path d="M128 178 Q116 180 116 193 Q116 203 126 205 L127 251 142 251 143 202 140 190 148 185Z M172 178 Q184 180 184 193 Q184 203 174 205 L173 251 158 251 157 202 160 190 152 185Z" fill="#fffaf1"/>
-          <path d="M150 124 L138 183 150 201 163 183Z" fill={`url(#${id}-orange)`}/>
-          <path d="M125 119 Q108 118 99 130 L79 141 68 134 62 140 78 151 Q105 146 126 137 M175 119 Q192 118 201 130 L221 141 232 134 238 140 222 151 Q195 146 174 137" fill={`url(#${id}-white)`} stroke="#fff5e7" strokeWidth="1.5"/>
-          <path d="M126 116 L139 124 150 151 162 124 175 116 169 145 150 165 131 145Z" fill="#eee9df"/>
-          <path d="M129 88 Q119 58 148 60 Q180 56 173 91 L182 124 167 116 163 95 138 95 133 117 118 123Z" fill="#242524"/>
-          <path d="M136 81 Q149 73 164 81 L166 96 160 108 153 116 146 115 138 107 133 94Z" fill={`url(#${id}-white)`}/>
-          <path d="M137 89 L145 91 M155 91 L163 88 M139 95 L145 95 M155 95 L161 94 M150 94 L148 102 152 103 M146 108 Q151 106 156 107" fill="none" stroke="#62564c" strokeWidth="1.8"/>
-          {/* Tall swept horns make the silhouette recognizable even at icon size. */}
-          <path d="M134 85 Q109 61 119 18 Q115 47 137 63 L142 72 150 67 158 72 163 63 Q185 47 181 18 Q191 61 166 85 L157 79 150 89 143 79Z" fill={`url(#${id}-orange)`} stroke="#ffc1a0" strokeWidth="1"/>
-          <path d="M127 249 L142 249 142 267 122 267 121 262 127 259Z M158 249 L173 249 173 259 179 262 178 267 158 267Z" fill={`url(#${id}-white)`}/>
-          <g fill="#fff8ed" stroke="#ff6a3d" strokeWidth="1.5"><ellipse data-hand="left" cx="71" cy="138" rx="8" ry="4"/><ellipse data-hand="right" cx="229" cy="138" rx="8" ry="4"/></g>
-          </g>
-          </g>
-          </g>
+          <g className="loki-sway-group"><g className="loki-effort-group">
+            <g transform="translate(5 32) scale(.204)">
+              <defs><clipPath id={id+'-silhouette'}>
+                <path d="M666 92 Q603 150 639 253 L654 291 Q644 324 651 361 Q543 361 515 453 L505 510 Q445 528 363 532 L347 508 323 500 340 529 316 536 295 544 316 548 305 557 330 551 321 566 351 578 Q429 588 496 566 L482 639 503 688 519 751 485 972 469 992 544 995 534 1036 Q551 1063 597 1057 L633 1024 632 985 673 966 780 975 791 1036 Q810 1061 867 1056 L891 1047 874 1007 963 994 946 952 922 821 930 691 953 626 928 567 928 546 Q1012 545 1090 526 L1118 500 1106 494 1122 482 1100 488 1111 460 1100 453 1083 469 1073 491 Q985 504 916 507 Q896 391 777 359 L766 312 767 281 Q826 165 756 93 Q806 171 751 251 Q712 224 674 250 Q636 180 666 92Z"/>
+              </clipPath></defs>
+              <image href="/strr-loki-throne.jpg" width="1419" height="1109" clipPath={`url(#${id}-silhouette)`}/>
+            </g>
+          </g></g>
         </svg>
         </span>
         <svg className="loki-front" viewBox="0 0 300 300"><g fill="none" stroke="#8bffc0" strokeWidth="1.5" strokeLinecap="round" mask={`url(#${id}-edge-mask)`}><path data-link="front" className="loki-energy" d="M71 138 C81 171 30 250 -10 340 M229 138 C219 171 270 250 310 340"/><path data-link="short" d="M71 138 Q20 133 -34 163 M229 138 Q280 133 334 163" opacity=".65"/></g></svg>

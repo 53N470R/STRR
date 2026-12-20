@@ -13,7 +13,7 @@ export default function App() {
       <ProjectStatusProvider>
         <a className="skip" href="#main">Skip to content</a>
         <Nav />
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           <Hero />
           <Manifesto />
           <Projects />

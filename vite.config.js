@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
+        project: resolve(root, 'project.html'),
         privacy: resolve(root, 'privacy.html'),
         terms: resolve(root, 'terms.html'),
         notFound: resolve(root, '404.html'),

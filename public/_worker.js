@@ -144,7 +144,12 @@ export async function handleStatusRequest(request, service) {
 const service = createStatusService({ cache: typeof caches === 'undefined' ? undefined : caches.default })
 export default {
   async fetch(request, env) {
-    const path = new URL(request.url).pathname
+    const url = new URL(request.url)
+    const path = url.pathname
+    if (url.hostname === 'project.strr.tech' && path === '/' && ['GET', 'HEAD'].includes(request.method)) {
+      url.pathname = '/project'
+      return serveHTML(new Request(url, request), env.ASSETS, env.CF_VERSION_METADATA)
+    }
     if (path === '/api/project-status') return handleStatusRequest(request, service)
     if (HTML_PATHS.has(path) && ['GET', 'HEAD'].includes(request.method)) return serveHTML(request, env.ASSETS, env.CF_VERSION_METADATA)
     return env.ASSETS.fetch(request)

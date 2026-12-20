@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDown, List, Moon, Sun, X } from '@phosphor-icons/react'
 import Brand from './Brand.jsx'
+import { useReducedMotion } from '../useReducedMotion.js'
 
 // In page order, so the highlight moves down the list as you scroll.
 const LINKS = [
@@ -36,6 +37,7 @@ function ThemeToggle() {
   const [theme, setTheme] = useState('light')
   useEffect(() => { setTheme(document.documentElement.dataset.theme || 'light') }, [])
   const dark = theme === 'dark'
+  const reduce = useReducedMotion()
   function toggle() {
     const next = dark ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
@@ -44,7 +46,7 @@ function ThemeToggle() {
   }
   return (
     <button type="button" className="icon-btn" onClick={toggle} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
-      <AnimatePresence mode="wait" initial={false}>
+      {reduce ? (dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />) : <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={theme}
           style={{ display: 'grid' }}
@@ -55,17 +57,23 @@ function ThemeToggle() {
         >
           {dark ? <Sun size={18} weight="regular" /> : <Moon size={18} weight="regular" />}
         </motion.span>
-      </AnimatePresence>
+      </AnimatePresence>}
     </button>
   )
 }
 
 export default function Nav() {
+  const reduce = useReducedMotion()
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const menuRef = useRef(null)
   const openerRef = useRef(null)
+  const destinationRef = useRef(null)
+  function navigate(href) {
+    destinationRef.current = document.querySelector(href)
+    setOpen(false)
+  }
   const active = useActiveSection()
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 8))
 
@@ -84,7 +92,12 @@ export default function Nav() {
       desktop.removeEventListener('change', onResize)
       dialog.close()
       document.body.style.overflow = previousOverflow
-      opener?.focus({ preventScroll: true })
+      const destination = destinationRef.current
+      destinationRef.current = null
+      if (destination) {
+        destination.setAttribute('tabindex', '-1')
+        destination.focus({ preventScroll: true })
+      } else opener?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -99,7 +112,7 @@ export default function Nav() {
               return (
                 <a key={href} href={href} className={on ? 'is-active' : undefined} aria-current={on ? 'location' : undefined}>
                   {label}
-                  {on && <motion.span className="nav-mark" layoutId="nav-mark" transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
+                  {on && <motion.span className="nav-mark" layoutId={reduce ? undefined : 'nav-mark'} transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
                 </a>
               )
             })}
@@ -109,7 +122,7 @@ export default function Nav() {
             <a className="btn btn-primary btn-sm nav-cta" href="#projects">
               See Projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
             </a>
-            <button ref={openerRef} type="button" className="icon-btn nav-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu">
+            <button ref={openerRef} type="button" className="icon-btn nav-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls={open ? 'mobile-menu' : undefined}>
               <List size={20} />
             </button>
           </div>
@@ -133,7 +146,7 @@ export default function Nav() {
               if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
               else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
             }}
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
           >
@@ -148,8 +161,8 @@ export default function Nav() {
                 <motion.a
                   key={href}
                   href={href}
-                  onClick={() => setOpen(false)}
-                  initial={{ opacity: 0, y: 40 }}
+                  onClick={() => navigate(href)}
+                  initial={reduce ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 + i * 0.06, type: 'spring', stiffness: 300, damping: 25 }}
                 >
@@ -157,7 +170,7 @@ export default function Nav() {
                 </motion.a>
               ))}
             </nav>
-            <a className="btn btn-primary" href="#projects" onClick={() => setOpen(false)}>
+            <a className="btn btn-primary" href="#projects" onClick={() => navigate('#projects')}>
               See Projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
             </a>
           </motion.dialog>

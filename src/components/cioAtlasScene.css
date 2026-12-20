@@ -3,7 +3,6 @@
 .atlas-demo[data-renderer='webgl'] .atlas-map { visibility: hidden; }
 .cio-project .cio-mark, .cio-project .cio-open { transition: transform .4s var(--ease), box-shadow .4s var(--ease); transform-style: preserve-3d; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cio-mark:hover { transform: perspective(500px) rotateY(-18deg) rotateX(10deg) translateZ(8px); box-shadow: 7px 7px 0 var(--cio-border); }
   .cio-open:hover { transform: perspective(500px) rotateX(9deg) translateY(-3px); box-shadow: 0 5px 0 var(--cio-border); }
   .cio-open:active { transform: translateY(1px); box-shadow: none; }
 }

@@ -1,0 +1,15 @@
+.strr-product-credit {
+  display: inline-block;
+  width: fit-content;
+  padding: 10px 16px;
+  border: 1px solid #403a34;
+  border-inline-start: 4px solid #df9a80;
+  border-radius: 6px;
+  background: #181715;
+  color: #faf9f5;
+  font: 400 13px/1.5 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+.strr-product-credit strong { color: #efa98f; }
+.strr-product-credit a { color: inherit; text-decoration: none; }
+.strr-product-credit a:hover { text-decoration: underline; }
+.strr-product-credit a:focus-visible { outline: 2px solid #efa98f; outline-offset: 3px; }

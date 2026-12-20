@@ -8,7 +8,6 @@
   .product .btn:not(.btn-sm):hover > svg { transform: translate(3px, -3px); }
   .brand:hover .brand-mark { transform: translateY(-2px); }
   .icon-btn:hover svg { transform: rotate(8deg); }
-  .cio-project .product-id:hover .cio-mark { transform: perspective(500px) rotateY(-26deg) rotateX(14deg) translateZ(12px); box-shadow: 10px 9px 0 var(--cio-border); }
   .product .cio-open:hover { transform: none; box-shadow: 0 6px 0 var(--cio-border); }
   .product .cio-open:active { transform: none; box-shadow: 0 2px 0 var(--cio-border); }
 }

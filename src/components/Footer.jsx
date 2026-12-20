@@ -39,7 +39,8 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <Brand />
-            <p className="footer-about">A small team building apps and prototypes.</p>
+            <p className="footer-about">Independent software projects, built by a small team.</p>
+            {CONTACT_EMAIL && <a className="portfolio-link" href={`mailto:${CONTACT_EMAIL}`}>Get in touch</a>}
           </div>
           <div>
             <h2 className="footer-h">Projects</h2>
@@ -53,10 +54,12 @@ export default function Footer() {
           <div>
             <h2 className="footer-h">Site</h2>
             <ul>
+              <li><a href="#top">Back to top</a></li>
               <li><a href="#about">About</a></li>
               <li><a href="#projects">Projects</a></li>
+              <li><a href="/project">Project directory</a></li>
               <li><a href="#team">Team</a></li>
-              {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
+              
             </ul>
           </div>
           <div>
@@ -68,7 +71,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} STRR</span>
+          <span class="strr-product-credit">© 2026 · an <a href="https://strr.tech/"><strong>strr</strong></a> product</span>
           <span className="love">
             Presented with love
             {/* Heart in the site's orange, with a cream dot under it */}

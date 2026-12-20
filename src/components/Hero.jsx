@@ -2,9 +2,8 @@ import * as motion from 'motion/react-m'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, useMotionTemplate, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useReducedMotion } from '../useReducedMotion.js'
-import { ArrowDown, Pause, Play } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUpRight, Pause, Play } from '@phosphor-icons/react'
 import { cioAtlas, LETITSYNC_URL } from '../data.js'
-import Magnetic from './Magnetic.jsx'
 import { useProjectStatus, statusText, statusDotStyle } from '../ProjectStatus.jsx'
 
 const EASE = [0.22, 0.61, 0.36, 1]
@@ -19,7 +18,7 @@ const OPEN_END = 0.14
 const STAGES = [
   { key: 'write', label: 'Write', at: 0, title: 'It starts as code.', text: 'Every project begins as a few files on a laptop.' },
   { key: 'build', label: 'Build', at: 0.3, title: 'Then it becomes an app.', text: 'Interface, logic and server, packed into one build.' },
-  { key: 'ship', label: 'Ship', at: 0.58, title: 'It ships to its own subdomain.', text: 'Its own address on strr.tech, with its own code and data.' },
+  { key: 'ship', label: 'Ship', at: 0.58, title: 'It ships to its own subdomain.', text: 'Its own address, with its own code and data.' },
   { key: 'live', label: 'Live', at: 0.82, title: 'And it runs for everyone.', text: 'Every device connects to the same live app.' },
 ]
 
@@ -212,7 +211,7 @@ export default function Hero() {
         <div className="wrap hero-layout">
           <motion.div className="hero-head" style={staticMode ? { opacity: 1, y: 0 } : { opacity: copyOpacity, y: copyY }} inert={!staticMode && !copyVisible} aria-hidden={!staticMode && !copyVisible}>
             <div className="hero-head-main">
-              <HeroStatus />
+              <span className="mono section-label">Independent software projects</span>
               <h1 id="hero-title" className="display-xl hero-title" aria-label={TITLE.join(' ')}>
                 {TITLE.map((line, i) => (
                   <span className="line-mask" key={line} aria-hidden="true">
@@ -228,14 +227,13 @@ export default function Hero() {
             <div
               className="hero-head-side"
             >
-              <p className="lede">STRR is a small team that builds apps and prototypes. Each one ships to its own address on strr.tech.</p>
+              <p className="lede">STRR is a small team building apps and prototypes for problems we run into ourselves.</p>
               <div className="hero-actions">
-                <Magnetic>
                   <a className="btn btn-primary" href="#projects">
-                    See Projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
+                    Explore projects <ArrowDown size={16} weight="bold" aria-hidden="true" />
                   </a>
-                </Magnetic>
               </div>
+              <HeroStatus />
             </div>
           </motion.div>
 
@@ -260,6 +258,11 @@ export default function Hero() {
 
         {/* Story UI, shown once the stage is full screen */}
         <motion.div className="story-ui" style={{ opacity: uiOpacity, pointerEvents: uiEvents }} inert={staticMode || !ready || !storyVisible} aria-hidden={staticMode || !ready || !storyVisible}>
+          {stage >= 2 && (
+            <a className="story-directory" href={['localhost', '127.0.0.1'].includes(location.hostname) ? '/project' : 'https://project.strr.tech/'}>
+              project.strr.tech <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
           <div className="wrap story-inner">
             <div className="story-caption" aria-live="polite">
               <AnimatePresence mode="wait">

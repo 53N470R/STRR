@@ -5,7 +5,7 @@ export function mountAtlasLogo(element){
  const life=new AbortController(),media=matchMedia('(prefers-reduced-motion: reduce)');
  const listen=(target,type,handler,options={})=>target.addEventListener(type,handler,{...options,signal:life.signal});
  let disposed=false,visible=true,frame=0,time=0,pulse=0,previous=performance.now(),activeUntil=0,down=null,dragged=false;
- const pointer=new THREE.Vector2(),follow=new THREE.Vector2(),turn=new THREE.Vector2();
+ const turn=new THREE.Vector2();
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:true});
  // Decorative animation must not compete with the primary explorer on CPU-only graphics.
  const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -37,9 +37,9 @@ export function mountAtlasLogo(element){
   rings.push({pivot,radius,seed,trail,offset:i*2.2});
  }
  function render(dt){
-  if(!media.matches)time+=dt*.85;pulse=Math.max(0,pulse-dt*.65);follow.lerp(pointer,1-Math.exp(-dt*5));
+  if(!media.matches)time+=dt*.85;pulse=Math.max(0,pulse-dt*.65);
   monogram.position.y=Math.sin(time*.85)*.055;monogram.rotation.y=Math.sin(time*.36)*.14;monogram.rotation.z=Math.sin(time*.21)*.025;monogram.scale.setScalar(1+pulse*.035);
-  root.rotation.y=-.42+turn.x+Math.sin(time*.15)*.23+follow.x*.20;root.rotation.x=.05+turn.y+Math.sin(time*.2)*.07+follow.y*.12;
+  root.rotation.y=-.42+turn.x+Math.sin(time*.15)*.23;root.rotation.x=.05+turn.y+Math.sin(time*.2)*.07;
   rings.forEach((r,i)=>{r.pivot.rotation.set(.65+i*.55+Math.sin(time*.23+i)*.16,.3+i*.8+time*(i%2===0?.12:-.09),i*.5+time*.06);r.pivot.scale.setScalar(1+pulse*(.08+i*.03));const theta=time*(.4+i*.13)+r.offset;r.seed.position.set(Math.cos(theta)*r.radius,Math.sin(theta)*r.radius,0);r.trail.rotation.z=theta-.65;r.trail.material.opacity=.38+pulse*.5;});
   key.position.set(-3+Math.sin(time*.24)*2.5,5,4+Math.cos(time*.2)*1.2);key.intensity=5+pulse*3;light.intensity=18+pulse*32;
   renderer.render(scene,camera);
@@ -49,10 +49,19 @@ export function mountAtlasLogo(element){
  function energize(){pulse=1;activeUntil=performance.now()+1800;start();}
  function resize(){if(disposed)return;const width=element.clientWidth,height=element.clientHeight;renderer.setSize(Math.max(1,width),Math.max(1,height),false);camera.aspect=width/Math.max(1,height);camera.updateProjectionMatrix();render(0);start();}
  listen(canvas,'pointerdown',event=>{if(event.button!==0)return;event.preventDefault();down={id:event.pointerId,x:event.clientX,y:event.clientY};dragged=false;canvas.setPointerCapture(event.pointerId);activeUntil=performance.now()+1000;start();});
- listen(canvas,'pointermove',event=>{const r=canvas.getBoundingClientRect();if(down&&down.id===event.pointerId){const dx=event.clientX-down.x,dy=event.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>2)dragged=true;turn.x+=dx*.018;turn.y=THREE.MathUtils.clamp(turn.y+dy*.012,-1.2,1.2);down.x=event.clientX;down.y=event.clientY;}else pointer.set((event.clientX-r.left)/r.width*2-1,(event.clientY-r.top)/r.height*2-1);activeUntil=performance.now()+700;start();});
+ listen(canvas,'pointermove',event=>{
+  if(!down||down.id!==event.pointerId)return;
+  const dx=event.clientX-down.x,dy=event.clientY-down.y;
+  if(Math.abs(dx)+Math.abs(dy)>2)dragged=true;
+  turn.x+=dx*.018;
+  turn.y=THREE.MathUtils.clamp(turn.y+dy*.012,-1.2,1.2);
+  down.x=event.clientX;
+  down.y=event.clientY;
+  activeUntil=performance.now()+700;
+  start();
+ });
  const release=event=>{down=null;if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);};
  listen(canvas,'pointerup',release);listen(canvas,'pointercancel',release);listen(canvas,'lostpointercapture',()=>{down=null;});
- listen(canvas,'pointerleave',()=>{pointer.set(0,0);activeUntil=performance.now()+700;start();});
  listen(element,'click',event=>{if(dragged){event.preventDefault();event.stopPropagation();dragged=false;}else energize();});
  listen(canvas,'wheel',event=>{event.preventDefault();camera.position.z=THREE.MathUtils.clamp(camera.position.z+event.deltaY*.004,5.2,9);activeUntil=performance.now()+300;start();},{passive:false});
  const keyTarget=element.closest('a')??element;

@@ -26,7 +26,7 @@ export function sourceFingerprint(files) {
 }
 
 export async function releaseIdentity() {
-  const paths = ['package.json', 'package-lock.json', '.node-version', 'eslint.config.js', 'vite.config.js', 'wrangler.json', 'index.html', 'privacy.html', 'terms.html', '404.html']
+  const paths = ['package.json', 'package-lock.json', '.node-version', 'eslint.config.js', 'vite.config.js', 'wrangler.json', 'index.html', 'project.html', 'privacy.html', 'terms.html', '404.html']
   for (const directory of ['src', 'public', 'scripts']) {
     for (const entry of await readdir(directory, { recursive: true, withFileTypes: true })) {
       if (entry.isFile()) paths.push(`${entry.parentPath}/${entry.name}`.replaceAll('\\', '/'))

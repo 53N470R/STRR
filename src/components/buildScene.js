@@ -147,8 +147,8 @@ export async function createBuildScene(canvas, { reducedMotion = false, signal, 
   scene.add(world)
   const rand = mulberry(7)
 
-  // ---- modules: 3 layers of 12 x 8 blocks ----
-  const COLS = 12, ROWS = 8, LAYERS = 3, N = COLS * ROWS * LAYERS, GAP = 0.3
+  // ---- modules: 3 layers of 10 x 7 blocks ----
+  const COLS = 10, ROWS = 7, LAYERS = 3, N = COLS * ROWS * LAYERS, GAP = 0.33
   const LAYER_Y = [-0.55, 0.2, 0.95]
   const LAYER_COL = [new Color('#3b3732'), new Color('#cc785c'), new Color('#efe9de')]
   const HOT = new Color('#ffb08f')
@@ -199,13 +199,6 @@ export async function createBuildScene(canvas, { reducedMotion = false, signal, 
     world.add(s)
     return s
   })
-
-  // ---- the address plate ----
-  const plateTex = labelTexture('project.strr.tech',{ accent: '#5db872', size: 48 })
-  const plate = new Sprite(new SpriteMaterial({ map: plateTex.tex, transparent: true, depthWrite: false, toneMapped: false }))
-  plate.scale.set(0.001, 0.001, 1)
-  plate.position.set(0, 2.25, 0)
-  world.add(plate)
 
   // ---- devices, links and pulses ----
   const DEV = 4
@@ -344,15 +337,12 @@ export async function createBuildScene(canvas, { reducedMotion = false, signal, 
       m.position.set(h.x * (1 - k), h.y * (1 - k) + 0.3 * k - rise + (reducedMotion ? 0 : Math.sin(t * 0.6 + i) * 0.06 * (1 - k)), h.z * (1 - k))
       m.rotation.set(look.y * 0.22 * (1 - k), m.userData.rotY * (1 - k) - look.x * 0.28 * (1 - k), 0)
       m.scale.setScalar(Math.max(0.001, 1 - k))
-      m.material.opacity = (1 - k * k) * panelIn
+      m.material.opacity = (1 - k * k) * panelIn * 0.78
       m.visible = k < 0.999
     })
 
     const labelsOn = ramp(sBuild, 0.85, 1) * (1 - ramp(sShip, 0, 0.4))
     layerLabels.forEach((s) => { s.material.opacity = labelsOn })
-
-    const plateK = ease(ramp(sShip, 0.05, 0.45))
-    plate.scale.set(Math.max(0.001, 0.62 * plateTex.aspect * plateK), Math.max(0.001, 0.62 * plateK), 1)
 
     devices.forEach((g, d) => {
       const k = ease(ramp(sShip, 0.3 + d * 0.08, 0.7 + d * 0.08))
